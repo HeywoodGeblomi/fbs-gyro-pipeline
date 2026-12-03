@@ -1,0 +1,155 @@
+# fbs-gyro-pipeline
+
+This repo runs three lanes concurrently over one read-only input:
+- a **Fair Bubble Sort (FBS)** lane, which permutes a score ranking toward a Continuous Pairwise Parity target;
+- two **dominance-layer** lanes, which label each row with its 2-D weak-dominance layer using the C++ headers from [GyroRank](https://github.com/HeywoodGeblomi/GyroRank) and [PrymGyroSort](https://github.com/HeywoodGeblomi/PrymGyroSort). Those headers are vendored byte-for-byte; see `VENDORED.md`.
+
+**FBS credit.** FBS is from A. Ferrara, F. Vitale, A. Miyauchi and F. Bonchi, *Fair Bubble Sort: Provably Optimal Fair Ranking with Continuous Sensitive Attributes*, arXiv:2611.22352v1 (17 Nov 2026). `fbs_gyro/fbs.py` is an **independent reimplementation** of their Algorithm 1 (the unweighted Kemeny case). It is not the authors' code. All theorem, lemma and line numbers below refer to that paper.
+
+## Quick start
+
+```bash
+make                                   # builds fbs_gyro/_lib/libgyrorank.so and libprymgyrosort.so
+python3 -m pytest -q tests             # all tests
+python3 experiments/run.py             # writes results/ (about 1 min on 8 CPUs)
+python3 scripts/check_layer_swap_theorem.py   # brute-force check of the open question, n <= 8
+```
+
+Requirements: g++ (C++17), Python ≥ 3.9, numpy, pytest. Nothing touches the network at build time or run time.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    D["Shared input<br/>float64 (n,3): x, y, score<br/>flags.writeable = False"] --> F
+    D --> G
+    D --> P
+    subgraph lanes [Lanes run concurrently, no shared mutable state]
+      F["FBS lane (process)<br/>fbs.fair_bubble_sort<br/>score = col 2, attribute a = col 0"]
+      G["GyroRank lane (thread, ctypes drops GIL)<br/>libgyrorank.so → gyro::execute_gyro_rank<br/>vendor/gyrorank @ d6bbe77"]
+      P["PrymGyroSort lane (thread, ctypes drops GIL)<br/>libprymgyrosort.so → gyro::execute_gyro_rank<br/>vendor/prymgyrosort @ 31e5f49"]
+    end
+    F --> M["Merge by row_id<br/>fbs_position, gyrorank_rank/dom, prym_rank/dom"]
+    G --> M
+    P --> M
+    M --> O["Per lane: identity_sha256 (int32 ranks), sealed front (rank-1 ids + sha256), wall-clock<br/>GyroRank vs Prym disagreements (reported, not patched)"]
+```
+
+- **Input.** One `(n, 3)` float64 array, `writeable=False`. Its sha256 is checked before and after every run (`fbs_gyro/pipeline.py`).
+- **FBS lane.** Runs in a separate process, because pure-Python FBS holds the GIL. It returns every row's final position, Δ0, Δ\*, K\* and the swap count, and re-checks the Kemeny distance |Inv(rs, r_FBS)|.
+- **C++ lanes.** Each lane makes its own contiguous copy of columns `(x, y)` and calls the header's public entry `execute_gyro_rank` through a 5-line `extern "C"` shim (`shim/shim_*.cpp`). The shim also exposes `exact_rank_2d_fenwick`. A test checks that the two entry points are identical for m = 2.
+- **Hashes.** `identity_sha256` is the sha256 of the ranks as C-contiguous int32, the same recipe as PrymGyroSort's `python/receipt.py` `ranks_sha256`. The *sealed front* here is the sorted rank-1 row ids plus their sha256. This is the repo's own recipe, not PrymGyroSort's `front.csv` + `MANIFEST.sha256` bundle.
+- **FBS has no front.** FBS outputs a total order, not layers, so its "front" fields are not applicable. Its identity hash is over its position vector.
+
+## Parity invariant (Observation 1 and Alg. 1 line 4)
+
+- **One pair per swap.** An adjacent swap flips the orientation of exactly one pair. So the signed imbalance `N↗ − N↘` changes by exactly ±2, and no other pair is affected (Observation 1).
+- **Parity is preserved.** As a consequence, `Δ = |N↗ − N↘|` keeps the parity of Δ0. If the raw threshold `⌊(1−ψ)·n(n−1)/2⌋` were 0 while Δ0 is odd, the target would be unreachable. That is why Alg. 1 line 4 sets `Δ* ← max(⌊(1−ψ)n(n−1)/2⌋, Δ0 mod 2)`.
+- **FBS swaps never cross zero.** FBS only swaps majority-sign pairs (`σ[k] = µ`) while `Δ > Δ* ≥ Δ0 mod 2`. So every FBS swap lowers Δ by exactly 2. It therefore stops after exactly `K* = ⌈(Δ0 − Δ*)/2⌉` swaps (Proposition 1). No feasible ranking is closer to rs in unweighted Kemeny distance (Theorem 1).
+
+**Tests** (`tests/test_fbs.py`):
+- The signed ±2 holds for arbitrary adjacent swaps.
+- Each FBS swap lowers Δ by exactly 2, against an O(n²) recount after every swap.
+- The swap count equals K\* and equals |Inv(rs, r_FBS)| (300 random instances, with and without ties).
+- For n ≤ 7, BFS over all permutations gives the same minimum swap count as FBS.
+
+## How FBS and the headers map (honest version)
+
+**GyroRank and PrymGyroSort do no swaps.** They never mutate an ordering, never flip a sign, and have no parity, threshold, or distance to a reference ranking. They compute a static label (a dominance layer) for each row. Line numbers below refer to the vendored files (G = `vendor/gyrorank/gyro_rank.hpp`, P = `vendor/prymgyrosort/gyro_rank.hpp`).
+
+| Header symbol | G lines | P lines | Closest FBS element | Relation |
+|---|---|---|---|---|
+| `FenwickSum` + the `dom_out` output of `exact_rank_2d_fenwick` | 70–89, 148/155 | 78–97, 174/181 | Alg. 1 line 3 (count N↗, N↘) | **Same quantity, different technique.** For tie-free data, Σ `dom_out` = number of concordant (x, y) pairs = N↗ for Kendall τ between the two objectives. A test checks this. The headers never form τ or Δ from it. |
+| `sortedness_1d` | — | 122–128 | Alg. 1 line 2 (σ array) | Counting only. Fraction of adjacent pairs in order, computed once and **never called**. |
+| Weak dominance (inclusive `prefix_max` query) | 147 | 173 | pair orientation ↗/↘ | Definitional. Without ties, two points are comparable iff the pair is concordant in (x, y). So the front is a set of pairwise-discordant rows. Not used by any code. |
+| `FenwickMax`, `ranks_out` = `prefix_max + 1` | 48–68, 147–149 | 56–76, 173–175 | none | Novel: layer depth. FBS has no partial order. |
+| `compress_column` | 91–110 | 99–120 | none | Novel: y-rank compression for the BIT. |
+| `GYRO_SORT` (pdqsort if present, else `std::sort`) | 23–31 | 31–39 | Alg. 1 line 1 (build rs) | A preprocessing sort, not an adjacent-swap engine. |
+| `rank_1d` | 161–185 | 187–211 | Alg. 1 line 1 | Builds a 1-D dense rank. Does not move items afterwards. |
+| `GyroController::observe/striate/gate`, `Strategy`, `GyroOptions` | — (deleted upstream) | 213–391 | none | Kernel selection only. Cannot change ranks. |
+| `execute_gyro_rank` | 187–200 | 430–441 | Algorithm 1 as a whole | A single pass. Not iterative. |
+| linked list L, K\*, ±2/parity, Lemma 3, five-block artifact (Prop. 6) | — | — | — | **No counterpart** in either header. |
+
+The full line-by-line mapping, with one-line reasons and quoted paper statements, is in [`docs/MAPPING.md`](docs/MAPPING.md). The rows above are the parts this code relies on.
+
+### Header differences that matter here
+
+GyroRank `main` @ `d6bbe77` batches Fenwick updates by **equal x** (G lines 138–158). PrymGyroSort @ `31e5f49` batches by **identical (x, y)** (P lines 156–184). As a result, in GyroRank a same-x point with a strictly better y does **not** dominate. For example, (0,0) and (0,1) both get rank 1. PrymGyroSort's `docs/RANK_VERIFICATION.md` lists this as a fixed bug, but the fix is not on GyroRank `main`.
+
+This repo **reports** the disagreement and does not patch either header:
+- **On tie-free x:** both lanes match an independent O(n²) layer oracle (`fbs_gyro/oracle.py`).
+- **On `ties_heavy` data:** GyroRank disagrees with both the oracle and Prym. See `results/SUMMARY.md` and `results/disagreements.csv`.
+
+## Results (from `experiments/run.py`, ψ = 0.9)
+
+Single run per cell. The lanes run concurrently. See `results/SUMMARY.md` for Δ0/Δ\*, layer counts and hashes.
+
+| family | n | FBS wall (s) | GyroRank (ms) | Prym (ms) | K\* = swaps | front G/P | G≠P rows |
+|---|---:|---:|---:|---:|---:|---|---:|
+| independent | 1000 | 0.10 | 1.55 | 2.82 | 97653 | 7/7 | 0 |
+| independent | 2000 | 0.38 | 0.99 | 0.88 | 401490 | 6/6 | 0 |
+| independent | 5000 | 2.42 | 3.46 | 2.20 | 2481387 | 9/9 | 0 |
+| independent | 10000 | 10.08 | 3.82 | 2.74 | 10156364 | 7/7 | 0 |
+| correlated | 1000 | 0.09 | 1.39 | 1.76 | 98484 | 3/3 | 0 |
+| correlated | 2000 | 0.37 | 0.92 | 0.75 | 392416 | 4/4 | 0 |
+| correlated | 5000 | 2.37 | 2.06 | 1.47 | 2465595 | 6/6 | 0 |
+| correlated | 10000 | 10.77 | 3.70 | 3.12 | 10029797 | 5/5 | 0 |
+| anti_correlated | 1000 | 0.12 | 1.58 | 1.32 | 98629 | 45/45 | 0 |
+| anti_correlated | 2000 | 0.49 | 1.87 | 1.13 | 401331 | 57/57 | 0 |
+| anti_correlated | 5000 | 2.76 | 2.76 | 1.71 | 2489652 | 74/74 | 0 |
+| anti_correlated | 10000 | 10.64 | 5.06 | 3.72 | 10124315 | 63/63 | 0 |
+| ties_heavy | 1000 | 0.10 | 1.21 | 1.56 | 99619 | 38/2 | 945 |
+| ties_heavy | 2000 | 0.41 | 2.32 | 0.53 | 399352 | 110/3 | 1892 |
+| ties_heavy | 5000 | 2.36 | 2.63 | 2.04 | 2493945 | 236/14 | 4749 |
+| ties_heavy | 10000 | 9.79 | 4.09 | 3.89 | 9852578 | 458/24 | 9491 |
+
+**Notes:**
+- **K\* barely varies across families.** FBS only sees (score, x), and every family uses `score = 0.5·x + 0.5·u`. The families differ in y, which only the dominance lanes see.
+- **FBS scaling.** Run time is O(n log n + K\*) (Proposition 4), and K\* is Θ(n²) in the worst case. Here K\* ≈ 0.2·C(n,2), and CPython does about 1 µs per swap. So FBS goes from about 0.1 s at n = 1k to about 10 s at n = 10k, roughly ×4 per doubling of n. At n = 100k this setup would need about 10⁹ swaps (tens of minutes). The C++ lanes stay in the millisecond range.
+
+## Reading of the paper (ambiguities and deviations, stated rather than guessed)
+
+1. **Observation 1 wording.** It states `Δ(r′) − Δ(r) ∈ {−2, +2}`. The proof of Proposition 1 notes that Δ can stay the same when `N↗ − N↘` crosses zero (Δ = 1). We read Observation 1 as a statement about the *signed* difference, and test it that way. FBS swaps never hit the Δ = 1 case, because `Δ* ≥ Δ0 mod 2`.
+2. **"k\* ← any element of L" (line 8).** We take the **head** of L. L is built in ascending position order, and newly eligible positions are appended at the tail. By Theorem 1, any choice gives the same K\* and the same Kemeny distance. The output permutation can differ between choices.
+3. **Ties.**
+   - **Attribute ties** follow the paper's §4 tie rule: σ = 0, tied pairs are never swapped and count in neither N↗ nor N↘. Lemma 3 still holds with ties: if no adjacent strict ascent exists, the sequence is non-increasing and N↗ = 0.
+   - **Score ties** in rs are broken by ascending row id.
+4. **ψ is converted exactly** with `Fraction(str(ψ))`, so floating-point error cannot change Δ\*.
+5. **Only Algorithm 1 (unweighted) is implemented.** The weighted heap variant (Algorithm 2, Proposition 2) is not.
+6. **The paper has one protected attribute; we have two.** The FBS lane uses `x` as the attribute and the score column as `s`. The dominance lanes use `(x, y)`, lower is better.
+7. **K\* when Δ0 ≤ Δ\*.** We report `K* = max(0, ⌈(Δ0 − Δ*)/2⌉)`. The paper defines K\* only for Δ0 > Δ\*.
+
+## Open question: is the sealed front a minimum-swap path?
+
+**FBS has a theorem.** Each swap is worth exactly 2 units of Δ, K\* swaps are necessary for any swap algorithm, and FBS uses exactly K\* (Proposition 1, Theorem 1).
+
+**The GyroRank/PrymGyroSort side has nothing equivalent.** The headers and docs contain no move model, no reference ranking and no distance. PrymGyroSort's `RANK_VERIFICATION.md` reports an **empirical** 11/11 agreement with a brute-force layer oracle. That covers layer correctness only. Nothing proves or tests minimum moves.
+
+To make the question well-posed:
+- **Reference ranking:** rs (descending score).
+- **Moves:** adjacent swaps.
+- **Targets:** (a) any ranking whose layer sequence is non-decreasing, or (b) any ranking with every rank-1 row ahead of every other row.
+
+**Candidate statement (UNPROVED here):** the minimum number of adjacent swaps from rs to target (a) equals the number of pairs out of order by layer, `#{i before j in rs : layer(i) > layer(j)}`, and a stable sort of rs by layer attains it. Likewise, the minimum for target (b) is `#{i before j in rs : layer(i) > 1, layer(j) = 1}`, attained by a stable partition. This is the layer-order analogue of the "shortest swap path = |Inv|" fact the paper uses as Lemma 1. A proof would need to be written and checked; this repo does not provide one.
+
+**Brute-force check:** `scripts/check_layer_swap_theorem.py`. Layers come from the vendored PrymGyroSort `execute_gyro_rank` and are cross-checked against the oracle. It runs BFS over all permutations for n = 2..8, 200 instances per n, half with ties.
+
+Result (`results/layer_swap_check.txt`): the BFS minimum equaled the predicted count on **1400/1400** instances for target (a) and on **1400/1400** for target (b). The stable sort by layer attained the predicted count on 1400/1400. The largest BFS distance seen was 24. There were no failures.
+
+A finite exhaustive check is evidence, not a proof. It also says nothing about the GyroRank header on tied x, where the layers themselves differ.
+
+## Layout
+
+```
+vendor/            byte-for-byte headers (+ upstream LICENSE copies), see VENDORED.md
+shim/              extern "C" shims, one shared library per header
+fbs_gyro/          fbs.py (Algorithm 1), gyro_lanes.py (ctypes), pipeline.py, oracle.py, hashing.py, bruteforce.py
+experiments/       datasets.py (fixed-seed generators), run.py
+results/           runs.csv, SUMMARY.md, disagreements.csv, merged_n1000_*.csv
+scripts/           check_layer_swap_theorem.py
+tests/             pytest suite
+```
+
+## License
+
+MIT for the original code in this repo (see `LICENSE`). The vendored headers keep their upstream terms (see `VENDORED.md`).
