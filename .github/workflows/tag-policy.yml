@@ -1,0 +1,25 @@
+# Creates the lightweight tag policy-v1-frozen once, pointing at the commit that
+# first added policy/FROZEN_POLICY.md. Never moves or deletes an existing tag.
+name: tag-policy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create policy-v1-frozen if absent
+        run: |
+          if git ls-remote --exit-code --tags origin refs/tags/policy-v1-frozen >/dev/null; then
+            echo "tag exists: $(git ls-remote --tags origin refs/tags/policy-v1-frozen)"; exit 0
+          fi
+          C=$(git log --diff-filter=A --format=%H -- policy/FROZEN_POLICY.md | tail -1)
+          if [ -z "$C" ]; then echo "no FROZEN_POLICY.md yet"; exit 0; fi
+          git tag policy-v1-frozen "$C"
+          git push origin refs/tags/policy-v1-frozen
+          echo "tagged $C"
