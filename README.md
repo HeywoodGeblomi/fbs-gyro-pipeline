@@ -41,6 +41,16 @@ flowchart LR
 - **Hashes.** `identity_sha256` is the sha256 of the ranks as C-contiguous int32, the same recipe as PrymGyroSort's `python/receipt.py` `ranks_sha256`. The *sealed front* here is the sorted rank-1 row ids plus their sha256. This is the repo's own recipe, not PrymGyroSort's `front.csv` + `MANIFEST.sha256` bundle.
 - **FBS has no front.** FBS outputs a total order, not layers, so its "front" fields are not applicable. Its identity hash is over its position vector.
 
+## GyroRank lane: intentional broken control
+
+**The GyroRank lane is deliberately left broken.** It is a *known-bad reference lane*, and it is not going to be fixed. The vendored GyroRank `main` header (@ `d6bbe77`) batches Fenwick updates by equal x only (G lines 138–158), so a same-x point with a strictly better y is not counted as dominating. The header is kept byte-for-byte and **will not be patched**. Its job is to give the Phase 4 merge gate (`PROTOCOL.md`) a lane with a known, reproducible defect, so we can check that the gate catches output regressions.
+
+Evidence:
+- **This repo:** on `ties_heavy` data, GyroRank disagrees with both PrymGyroSort and an independent O(n²) oracle. For example, 9,491 of 10,000 rows differ at n = 10k (`results/SUMMARY.md`, `results/disagreements.csv`). On tie-free x, the two lanes are identical.
+- **Separate read-only scan:** `sweep_weak_dominance` from PrymGyroSort `receipt.py` counted 38,631 rank-lock violations on GyroRank labels at 10k rows of a tie-heavy integer grid, and 0 on PrymGyroSort's labels.
+
+That layer checker is a Phase 4 candidate and is not yet integrated (see `PROTOCOL.md`). Once integrated, it will log GyroRank violations without failing the run. PrymGyroSort violations will fail it.
+
 ## Parity invariant (Observation 1 and Alg. 1 line 4)
 
 - **One pair per swap.** An adjacent swap flips the orientation of exactly one pair. So the signed imbalance `N↗ − N↘` changes by exactly ±2, and no other pair is affected (Observation 1).
@@ -136,7 +146,23 @@ To make the question well-posed:
 
 Result (`results/layer_swap_check.txt`): the BFS minimum equaled the predicted count on **1400/1400** instances for target (a) and on **1400/1400** for target (b). The stable sort by layer attained the predicted count on 1400/1400. The largest BFS distance seen was 24. There were no failures.
 
-A finite exhaustive check is evidence, not a proof. It also says nothing about the GyroRank header on tied x, where the layers themselves differ.
+A finite exhaustive check is evidence, not a proof.
+
+**The layer-order target and the FBS fairness target are different and can diverge.**
+- The layer-order count measures distance from rs to *layer order*, a partial order on two objectives.
+- FBS's K\* measures distance from rs to the *CPP threshold* Δ ≤ Δ\* on one attribute.
+
+A ranking can satisfy either target without the other, and the two counts generally differ. Neither is a substitute for the other. The proposed min-swap meter (`PROTOCOL.md`, Phase 4 candidate 1) would log both side by side, flagging `minswap_vs_kstar_disagree`, as a cross-check only. It also says nothing about the GyroRank header on tied x, where the layers themselves differ.
+
+## Protocol, frozen policy and baseline
+
+The repo follows a phased protocol (`PROTOCOL.md`):
+- **Phase 1:** this build, with the swap loop as written.
+- **Phase 2:** the swap-selection policy is frozen in `policy/FROZEN_POLICY.md` under tag `policy-v1-frozen`. There is a 7-day no-edit rule, enforced in CI by `scripts/check_policy_freeze.py`.
+- **Phase 3:** a 20-run baseline on three fixed-seed datasets (`baseline/BASELINE.md`).
+- **Phase 4:** a merge gate (`scripts/compare_to_baseline.py`). It requires exact equality of all deterministic outputs, plus a Mann–Whitney U win on wall-clock.
+
+A baseline compared against itself gives exact PASS but overall FAIL, because no lane is faster. That is the intended behaviour.
 
 ## Layout
 
@@ -146,7 +172,10 @@ shim/              extern "C" shims, one shared library per header
 fbs_gyro/          fbs.py (Algorithm 1), gyro_lanes.py (ctypes), pipeline.py, oracle.py, hashing.py, bruteforce.py
 experiments/       datasets.py (fixed-seed generators), run.py
 results/           runs.csv, SUMMARY.md, disagreements.csv, merged_n1000_*.csv
-scripts/           check_layer_swap_theorem.py
+scripts/           check_layer_swap_theorem.py, check_policy_freeze.py, run_baseline.py,
+                   summarize_baseline.py, compare_to_baseline.py
+policy/            FROZEN_POLICY.md + sha256 pins
+baseline/          frozen seeds, 20-run logs, stats, BASELINE.md, output arrays
 tests/             pytest suite
 ```
 
