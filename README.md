@@ -1,5 +1,27 @@
 # fbs-gyro-pipeline
 
+This repo answers one question: which rows are on the undominated (Pareto) front of two lower-is-better objectives, and how should every other row be ordered so that their segment meets Fair Bubble Sort's fairness threshold ψ on a protected attribute?
+
+## Priority rule
+
+**The dominance front is primary.** The machine (`fbs_gyro/machine.py`, CLI `scripts/front_first.py`) ranks rows with PrymGyroSort `exact_rank_2d_fenwick`, seals the rank-1 front and places it first. FBS (the frozen `fbs_gyro/fbs.py`, imported read-only) then orders only the non-front rows for fairness. FBS never moves, reorders or sees a front row.
+
+## Divergence rules
+
+Where the dominance target and the FBS target disagree, these rules decide. Each is enforced by code and tests (`tests/test_machine.py`).
+
+1. **Front.** The front is every row with layer 1 from PrymGyroSort `exact_rank_2d_fenwick` on `(x, y)`, lower is better on both. Its identity hash is `identity_sha256` (sha256 of the int32 layers); its sealed hash is `front_sha256` (sha256 of the front row ids in output order, `<i8`).
+2. **Front order.** Front rows are ordered by descending score, ties by ascending row id. This order is fixed before FBS runs and is identical afterwards.
+3. **Pre-FBS order of non-front rows.** FBS starts from rs restricted to the non-front rows: descending score, ties by ascending row id (Algorithm 1, line 1). Layers 2 and higher do not influence the non-front order.
+4. **Protected attribute.** Column 0 (`x`), as everywhere else in this repo. `x` is also the first dominance objective.
+5. **K\*, Δ0 and Δ\*.** Computed over the non-front segment only, with m = |non-front| and Δ\* = max(⌊(1 − ψ)·C(m, 2)⌋, Δ0 mod 2). The front contributes nothing.
+6. **Empty or full front.** An empty input gives an empty output. A non-empty input always has a non-empty front. If every row is on the front, FBS runs on an empty segment, K\* = 0, and the output is the sealed front. If fewer than 2 rows are off the front, K\* = 0.
+7. **Ties.** Rows with identical `(x, y)` share a layer (PrymGyroSort batching). Score ties break by ascending row id. Attribute ties follow FBS §4: σ = 0, never swapped.
+8. **Fairness inside the front is not enforced.** The CPP guarantee φ ≥ ψ (up to the Δ0 parity floor) holds for the non-front segment only. φ of the front and of the full output are reported as information, with no guarantee.
+9. **GyroRank lane excluded.** The GyroRank lane is this repo's intentional broken control (it batches on equal `x` only) and never feeds the machine. The three-lane pipeline below still runs it as the control.
+
+Benchmark on three public datasets: `bench/RESULTS.md`.
+
 This repo runs three lanes concurrently over one read-only input:
 - a **Fair Bubble Sort (FBS)** lane, which permutes a score ranking toward a Continuous Pairwise Parity target;
 - two **dominance-layer** lanes, which label each row with its 2-D weak-dominance layer using the C++ headers from [GyroRank](https://github.com/HeywoodGeblomi/GyroRank) and [PrymGyroSort](https://github.com/HeywoodGeblomi/PrymGyroSort). Those headers are vendored byte-for-byte; see `VENDORED.md`.
@@ -12,7 +34,8 @@ This repo runs three lanes concurrently over one read-only input:
 make                                   # builds fbs_gyro/_lib/libgyrorank.so and libprymgyrosort.so
 python3 -m pytest -q tests             # all tests
 python3 experiments/run.py             # writes results/ (about 1 min on 8 CPUs)
-python3 scripts/check_layer_swap_theorem.py   # brute-force check of the open question, n <= 8
+python3 scripts/check_layer_swap_theorem.py   # brute-force min-swap check, n <= 8
+python3 scripts/front_first.py --input data.csv --psi 0.9 --out order.csv   # front-first machine
 ```
 
 Requirements: g++ (C++17), Python ≥ 3.9, numpy, pytest. Nothing touches the network at build time or run time.
@@ -129,30 +152,11 @@ Single run per cell. The lanes run concurrently. See `results/SUMMARY.md` for Δ
 6. **The paper has one protected attribute; we have two.** The FBS lane uses `x` as the attribute and the score column as `s`. The dominance lanes use `(x, y)`, lower is better.
 7. **K\* when Δ0 ≤ Δ\*.** We report `K* = max(0, ⌈(Δ0 − Δ*)/2⌉)`. The paper defines K\* only for Δ0 > Δ\*.
 
-## Open question: is the sealed front a minimum-swap path?
+## Min-swap line and the two targets
 
-**FBS has a theorem.** Each swap is worth exactly 2 units of Δ, K\* swaps are necessary for any swap algorithm, and FBS uses exactly K\* (Proposition 1, Theorem 1).
+**Min-swap (empirical, not proved):** from rs, the minimum number of adjacent swaps to put every rank-1 row ahead of every other row equals `#{i before j in rs : layer(i) > 1, layer(j) = 1}` (and to sort by layer equals the count of pairs out of layer order), matching BFS on 1400/1400 instances for n ≤ 8 (`scripts/check_layer_swap_theorem.py`, `results/layer_swap_check.txt`).
 
-**The GyroRank/PrymGyroSort side has nothing equivalent.** The headers and docs contain no move model, no reference ranking and no distance. PrymGyroSort's `RANK_VERIFICATION.md` reports an **empirical** 11/11 agreement with a brute-force layer oracle. That covers layer correctness only. Nothing proves or tests minimum moves.
-
-To make the question well-posed:
-- **Reference ranking:** rs (descending score).
-- **Moves:** adjacent swaps.
-- **Targets:** (a) any ranking whose layer sequence is non-decreasing, or (b) any ranking with every rank-1 row ahead of every other row.
-
-**Candidate statement (UNPROVED here):** the minimum number of adjacent swaps from rs to target (a) equals the number of pairs out of order by layer, `#{i before j in rs : layer(i) > layer(j)}`, and a stable sort of rs by layer attains it. Likewise, the minimum for target (b) is `#{i before j in rs : layer(i) > 1, layer(j) = 1}`, attained by a stable partition. This is the layer-order analogue of the "shortest swap path = |Inv|" fact the paper uses as Lemma 1. A proof would need to be written and checked; this repo does not provide one.
-
-**Brute-force check:** `scripts/check_layer_swap_theorem.py`. Layers come from the vendored PrymGyroSort `execute_gyro_rank` and are cross-checked against the oracle. It runs BFS over all permutations for n = 2..8, 200 instances per n, half with ties.
-
-Result (`results/layer_swap_check.txt`): the BFS minimum equaled the predicted count on **1400/1400** instances for target (a) and on **1400/1400** for target (b). The stable sort by layer attained the predicted count on 1400/1400. The largest BFS distance seen was 24. There were no failures.
-
-A finite exhaustive check is evidence, not a proof.
-
-**The layer-order target and the FBS fairness target are different and can diverge.**
-- The layer-order count measures distance from rs to *layer order*, a partial order on two objectives.
-- FBS's K\* measures distance from rs to the *CPP threshold* Δ ≤ Δ\* on one attribute.
-
-A ranking can satisfy either target without the other, and the two counts generally differ. Neither is a substitute for the other. The proposed min-swap meter (`PROTOCOL.md`, Phase 4 candidate 1) would log both side by side, flagging `minswap_vs_kstar_disagree`, as a cross-check only. It also says nothing about the GyroRank header on tied x, where the layers themselves differ.
+FBS's K\* counts swaps to the CPP threshold on one attribute; the min-swap count above counts swaps to layer order. They are different targets, which is why the priority rule and divergence rules above exist.
 
 ## Protocol, frozen policy and baseline
 
