@@ -1,0 +1,296 @@
+{
+ "compas": [
+  {
+   "position": 1,
+   "row_id": 2419,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 9.0
+  },
+  {
+   "position": 2,
+   "row_id": 2951,
+   "layer": 1,
+   "segment": "front",
+   "x": 18.0,
+   "y": 2.0,
+   "score": 9.0
+  },
+  {
+   "position": 3,
+   "row_id": 2705,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 8.0
+  },
+  {
+   "position": 4,
+   "row_id": 4877,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 8.0
+  },
+  {
+   "position": 5,
+   "row_id": 1662,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 6.0
+  },
+  {
+   "position": 6,
+   "row_id": 2571,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 4.0
+  },
+  {
+   "position": 7,
+   "row_id": 4426,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 4.0
+  },
+  {
+   "position": 8,
+   "row_id": 5512,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 4.0
+  },
+  {
+   "position": 9,
+   "row_id": 2236,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 0.0,
+   "score": 3.0
+  },
+  {
+   "position": 10,
+   "row_id": 3646,
+   "layer": 55,
+   "segment": "fbs",
+   "x": 65.0,
+   "y": 11.0,
+   "score": 10.0
+  },
+  {
+   "position": 11,
+   "row_id": 5496,
+   "layer": 53,
+   "segment": "fbs",
+   "x": 64.0,
+   "y": 8.0,
+   "score": 10.0
+  },
+  {
+   "position": 12,
+   "row_id": 919,
+   "layer": 48,
+   "segment": "fbs",
+   "x": 63.0,
+   "y": 3.0,
+   "score": 9.0
+  },
+  {
+   "position": 13,
+   "row_id": 1362,
+   "layer": 59,
+   "segment": "fbs",
+   "x": 62.0,
+   "y": 15.0,
+   "score": 9.0
+  },
+  {
+   "position": 14,
+   "row_id": 2998,
+   "layer": 52,
+   "segment": "fbs",
+   "x": 60.0,
+   "y": 10.0,
+   "score": 9.0
+  }
+ ],
+ "german_credit": [
+  {
+   "position": 1,
+   "row_id": 633,
+   "layer": 1,
+   "segment": "front",
+   "x": 19.0,
+   "y": 9.0,
+   "score": 1980.0
+  },
+  {
+   "position": 2,
+   "row_id": 363,
+   "layer": 1,
+   "segment": "front",
+   "x": 21.0,
+   "y": 6.0,
+   "score": 1766.0
+  },
+  {
+   "position": 3,
+   "row_id": 837,
+   "layer": 1,
+   "segment": "front",
+   "x": 23.0,
+   "y": 4.0,
+   "score": 601.0
+  },
+  {
+   "position": 4,
+   "row_id": 915,
+   "layer": 30,
+   "segment": "fbs",
+   "x": 32.0,
+   "y": 48.0,
+   "score": 18424.0
+  },
+  {
+   "position": 5,
+   "row_id": 95,
+   "layer": 52,
+   "segment": "fbs",
+   "x": 58.0,
+   "y": 54.0,
+   "score": 15945.0
+  },
+  {
+   "position": 6,
+   "row_id": 818,
+   "layer": 38,
+   "segment": "fbs",
+   "x": 43.0,
+   "y": 36.0,
+   "score": 15857.0
+  },
+  {
+   "position": 7,
+   "row_id": 887,
+   "layer": 18,
+   "segment": "fbs",
+   "x": 23.0,
+   "y": 48.0,
+   "score": 15672.0
+  },
+  {
+   "position": 8,
+   "row_id": 637,
+   "layer": 12,
+   "segment": "fbs",
+   "x": 21.0,
+   "y": 60.0,
+   "score": 15653.0
+  }
+ ],
+ "law_school": [
+  {
+   "position": 1,
+   "row_id": 614,
+   "layer": 1,
+   "segment": "front",
+   "x": 1.5,
+   "y": -1.88,
+   "score": 44.0
+  },
+  {
+   "position": 2,
+   "row_id": 13182,
+   "layer": 1,
+   "segment": "front",
+   "x": 2.8,
+   "y": -3.11,
+   "score": 40.0
+  },
+  {
+   "position": 3,
+   "row_id": 13060,
+   "layer": 1,
+   "segment": "front",
+   "x": 2.1,
+   "y": -3.04,
+   "score": 38.0
+  },
+  {
+   "position": 4,
+   "row_id": 7328,
+   "layer": 1,
+   "segment": "front",
+   "x": 4.0,
+   "y": -3.48,
+   "score": 37.5
+  },
+  {
+   "position": 5,
+   "row_id": 11677,
+   "layer": 1,
+   "segment": "front",
+   "x": 3.0,
+   "y": -3.25,
+   "score": 36.0
+  },
+  {
+   "position": 6,
+   "row_id": 16867,
+   "layer": 6,
+   "segment": "fbs",
+   "x": 2.0,
+   "y": -1.04,
+   "score": 48.0
+  },
+  {
+   "position": 7,
+   "row_id": 2284,
+   "layer": 27,
+   "segment": "fbs",
+   "x": 2.2,
+   "y": -0.41,
+   "score": 48.0
+  },
+  {
+   "position": 8,
+   "row_id": 8080,
+   "layer": 79,
+   "segment": "fbs",
+   "x": 2.2,
+   "y": 0.86,
+   "score": 47.0
+  },
+  {
+   "position": 9,
+   "row_id": 15229,
+   "layer": 30,
+   "segment": "fbs",
+   "x": 2.3,
+   "y": -0.8,
+   "score": 48.0
+  },
+  {
+   "position": 10,
+   "row_id": 869,
+   "layer": 57,
+   "segment": "fbs",
+   "x": 2.4,
+   "y": -0.57,
+   "score": 48.0
+  }
+ ]
+}
