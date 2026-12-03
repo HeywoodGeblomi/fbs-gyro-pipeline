@@ -10,7 +10,10 @@ Usage:
   python3 scripts/daily_baseline.py --out-dir results/daily
 
 Exit 1 if K* or a layer/output hash disagrees with baseline/ (Phase 3 frozen
-baseline). Timing outliers and min-swap disagreements are flagged only.
+baseline). Timing outliers are flagged only. The min-swap meter is compared to
+the previous day's results/daily/*.json (not to K*); a change is a flag, not a
+failure. K* is shown next to it as information only. A first run with no prior
+day is reported as 'no prior'.
 """
 from __future__ import annotations
 
@@ -120,6 +123,42 @@ def load_spec(path: Path) -> dict:
     return json.loads(path.read_text())
 
 
+
+def prior_daily_json(out_dir: Path | None, before_date: str) -> Path | None:
+    """Latest results/daily/YYYY-MM-DD.json with a date strictly before before_date."""
+    if out_dir is None or not Path(out_dir).is_dir():
+        return None
+    best = None
+    for p in Path(out_dir).glob("*.json"):
+        try:
+            datetime.strptime(p.stem, "%Y-%m-%d")
+        except ValueError:
+            continue
+        if p.stem < before_date and (best is None or p.stem > best.stem):
+            best = p
+    return best
+
+
+def prior_minswaps(path: Path | None) -> dict[str, int] | None:
+    """Map dataset name -> min-swap count from a prior daily JSON, or None."""
+    if path is None or not path.is_file():
+        return None
+    data = json.loads(path.read_text())
+    rows = data.get("datasets") or []
+    if not rows:
+        return None
+    return {r["dataset"]: int(r["minswap"]) for r in rows if "minswap" in r and "dataset" in r}
+
+
+def minswap_vs_prior(today: int, prior: int | None) -> dict:
+    """Compare today's min-swap count to the previous day's. Not compared to K*."""
+    if prior is None:
+        return {"prior": None, "status": "no prior", "changed": False}
+    if today == prior:
+        return {"prior": prior, "status": "match", "changed": False}
+    return {"prior": prior, "status": f"**CHANGED** (was {prior})", "changed": True}
+
+
 # ---------------------------------------------------------------------------
 # Comparison
 # ---------------------------------------------------------------------------
@@ -161,7 +200,6 @@ def compare_run(name: str, n: int, res, baseline_entry: dict, psi) -> dict:
              "prymgyrosort": float(p["wall_s"])}
     outliers = {lane: is_timing_outlier(walls[lane], baseline_entry["median_wall_s"][lane])
                 for lane in LANES}
-    minswap_agree = minswap == k_star
     return {
         "dataset": name,
         "n": n,
@@ -177,12 +215,21 @@ def compare_run(name: str, n: int, res, baseline_entry: dict, psi) -> dict:
         "baseline_median_s": dict(baseline_entry["median_wall_s"]),
         "timing_outlier": outliers,
         "minswap": minswap,
-        "minswap_vs_kstar_agree": minswap_agree,
         "mismatches": mismatches,
         "delta0": int(f["delta0"]),
         "delta_star": int(f["delta_star"]),
         "input_unchanged": res.input_sha256_before == res.input_sha256_after,
     }
+
+
+def attach_minswap_prior(rows: list[dict], priors: dict[str, int] | None) -> None:
+    """Fill vs-prior fields on each row. Mutates rows in place."""
+    for r in rows:
+        prior = None if priors is None else priors.get(r["dataset"])
+        info = minswap_vs_prior(int(r["minswap"]), prior)
+        r["minswap_prior"] = info["prior"]
+        r["minswap_vs_prior"] = info["status"]
+        r["minswap_changed"] = info["changed"]
 
 
 def fmt_time(seconds: float, lane: str) -> str:
@@ -193,8 +240,8 @@ def fmt_time(seconds: float, lane: str) -> str:
 
 def render_card(date_et: str, rows: list[dict], means: dict) -> str:
     table = [
-        "| dataset | n | K* | vs baseline | layers G/P | FBS | GyroRank | Prym | outliers | min-swap vs K* |",
-        "|---|---:|---:|---|---|---:|---:|---:|---|---|",
+        "| dataset | n | K* | vs baseline | layers G/P | FBS | GyroRank | Prym | outliers | min-swap | vs prior |",
+        "|---|---:|---:|---|---|---:|---:|---:|---|---:|---|",
     ]
     alerts = []
     for r in rows:
@@ -203,10 +250,14 @@ def render_card(date_et: str, rows: list[dict], means: dict) -> str:
         lp = "match" if r["layer_hash_match"]["prymgyrosort"] else "**MISMATCH**"
         outs = [lane for lane, flag in r["timing_outlier"].items() if flag]
         out_s = ", ".join(outs) if outs else "none"
-        ms = ("agree" if r["minswap_vs_kstar_agree"]
-              else f"disagree ({r['minswap']} vs {r['k_star']}; targets differ)")
+        vs_prior = r.get("minswap_vs_prior", "no prior")
         if r["mismatches"]:
             alerts.append(f"- **{r['dataset']} mismatch:** " + "; ".join(r["mismatches"]))
+        if r.get("minswap_changed"):
+            alerts.append(
+                f"- **{r['dataset']} min-swap changed:** {r['minswap']} "
+                f"(was {r['minswap_prior']}; K* {r['k_star']} is info only)"
+            )
         if outs:
             alerts.append(
                 f"- **{r['dataset']} timing outlier:** " +
@@ -221,7 +272,8 @@ def render_card(date_et: str, rows: list[dict], means: dict) -> str:
             f"| {r['dataset']} | {r['n']} | {r['k_star']} | {km} | {lg}/{lp} | "
             f"{fmt_time(r['wall_s']['fbs'], 'fbs')} | "
             f"{fmt_time(r['wall_s']['gyrorank'], 'gyrorank')} | "
-            f"{fmt_time(r['wall_s']['prymgyrosort'], 'prymgyrosort')} | {out_s} | {ms} |"
+            f"{fmt_time(r['wall_s']['prymgyrosort'], 'prymgyrosort')} | {out_s} | "
+            f"{r['minswap']} | {vs_prior} |"
         )
     mean_parts = []
     for lane in LANES:
@@ -230,14 +282,17 @@ def render_card(date_et: str, rows: list[dict], means: dict) -> str:
                           else f"{lane} n/a (all outliers)")
     lines = [f"# Daily baseline — {date_et} (America/New_York)", ""]
     if alerts:
-        lines += ["## Flags (mismatches and outliers first)", ""] + alerts + [""]
+        lines += ["## Flags (mismatches, min-swap changes, and outliers first)", ""] + alerts + [""]
+    elif any(r.get("minswap_vs_prior") == "no prior" for r in rows):
+        lines += ["No K*/hash mismatches and no timing outliers. Min-swap: no prior day.", ""]
     else:
-        lines += ["No K*/hash mismatches and no timing outliers.", ""]
+        lines += ["No K*/hash mismatches, no min-swap changes vs the previous day, and no timing outliers.", ""]
     lines += [
         "Frozen policy-v1, one run per Phase 3 dataset. "
         "K* / hashes are compared to `baseline/`. "
-        "Min-swap is a read-only layer-order count (Prym labels vs rs); "
-        "it is not the FBS fairness target, so a disagreement is a flag, not a failure. "
+        "Min-swap is a read-only layer-order count (Prym labels vs rs), shown with K* as info only; "
+        "it is flagged only when today's count differs from the previous day's "
+        "`results/daily/*.json` ('no prior' on the first run). "
         f"A lane is a timing outlier if it exceeds {OUTLIER_MULT}× the frozen baseline median.",
         "",
         *table,
@@ -254,6 +309,8 @@ def run_daily(root: Path, out_dir: Path | None, now: datetime | None = None) -> 
     date_et = now.strftime("%Y-%m-%d")
     spec = load_spec(root / "baseline" / "datasets.json")
     baseline = load_baseline(root / "baseline" / "runs.csv")
+    prior_path = prior_daily_json(out_dir, date_et)
+    priors = prior_minswaps(prior_path)
     rows = []
     for ds in spec["datasets"]:
         name, n, seed = ds["name"], ds["n"], ds["seed"]
@@ -269,6 +326,7 @@ def run_daily(root: Path, out_dir: Path | None, now: datetime | None = None) -> 
         print(f"{name}: K*={row['k_star']} match={row['k_star_match']} "
               f"minswap={row['minswap']} wall_fbs={row['wall_s']['fbs']:.3f}s", flush=True)
 
+    attach_minswap_prior(rows, priors)
     means = {
         lane: means_excluding_outliers((r["wall_s"][lane], r["timing_outlier"][lane]) for r in rows)
         for lane in LANES
@@ -281,7 +339,8 @@ def run_daily(root: Path, out_dir: Path | None, now: datetime | None = None) -> 
         "psi": spec["psi"],
         "family": spec["family"],
         "outlier_rule": f">{OUTLIER_MULT}× frozen median",
-        "minswap_note": "label inversions on Prym layers from rs; different target from K*; disagree is a flag, not a failure",
+        "minswap_note": "label inversions on Prym layers from rs; compared to the previous daily JSON, not to K*; a change is a flag, not a failure; K* is info only",
+        "minswap_prior_file": None if prior_path is None else str(prior_path.name),
         "datasets": rows,
         "means_s_excluding_outliers": means,
         "exit_nonzero": any(r["mismatches"] for r in rows),
