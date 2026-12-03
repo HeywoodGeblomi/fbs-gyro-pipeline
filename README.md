@@ -181,4 +181,7 @@ tests/             pytest suite
 
 ## License
 
-MIT for the original code in this repo (see `LICENSE`). The vendored headers keep their upstream terms (see `VENDORED.md`).
+This repository uses a mixed license, kept as-is by decision:
+
+- The new pipeline code and documents (everything except the files under `vendor/`) are MIT. See `LICENSE`.
+- The vendored headers under `vendor/gyrorank/` and `vendor/prymgyrosort/` stay under their upstream AGPLv3 / commercial dual license. They are copied byte-for-byte and are not relicensed. Their upstream license files are kept next to them, as `vendor/gyrorank/LICENSE.upstream` and `vendor/prymgyrosort/LICENSE.upstream`. See `VENDORED.md`.
