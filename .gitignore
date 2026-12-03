@@ -1,0 +1,4 @@
+fbs_gyro/_lib/
+__pycache__/
+.pytest_cache/
+*.so

@@ -1,0 +1,18 @@
+# Vendored files
+
+Both headers are copied **byte-for-byte**. Nothing in them is edited, patched or
+reformatted. The git blob SHAs below match the upstream trees.
+
+| Local path | Upstream | Upstream commit (default branch `main`) | Git blob SHA | sha256 |
+|---|---|---|---|---|
+| `vendor/gyrorank/gyro_rank.hpp` | [HeywoodGeblomi/GyroRank](https://github.com/HeywoodGeblomi/GyroRank) `include/gyro_rank.hpp` | `d6bbe77a52a9d2b2692459c225f1cfbe73d9db10` | `660c3539ab96cae6edcc8d9d21f539856ddd0606` | `20fdea999b95a87a32e7ddff0926ebc255afbe15f1ac13607937d93237220db5` |
+| `vendor/prymgyrosort/gyro_rank.hpp` | [HeywoodGeblomi/PrymGyroSort](https://github.com/HeywoodGeblomi/PrymGyroSort) `cpp/include/gyro_rank.hpp` | `31e5f4972202c5af66e46d2096b12fd23dfc9705` | `e9d463239a07835e179fccaca9a936b20830eed8` | `d48dff86819404bf8de472e24d265cd156677ae55ab2e987c8b0d6bc0d53b996` |
+
+Check with `git hash-object vendor/*/gyro_rank.hpp` or `sha256sum vendor/*/gyro_rank.hpp`.
+
+## Notes
+- **Extension:** the files are `.hpp`, not `.h`.
+- **No `gyro_rank.cpp`:** neither repo has one at these commits, and both headers are header-only. No `.cpp` was vendored. PrymGyroSort's `cpp/rank_driver.cpp` is a CLI driver that the header does not need.
+- **Namespace collision:** both headers declare `namespace gyro` with identical symbol names. Each one is compiled into its own shared library (`shim/shim_gyrorank.cpp` → `libgyrorank.so`, `shim/shim_prymgyrosort.cpp` → `libprymgyrosort.so`), with hidden visibility and a version script. Only the two `extern "C"` shim symbols are exported, so the `gyro::` symbols never meet.
+- **PrymGyroSort lineage:** PrymGyroSort's header says it was vendored from GyroRank @ `18b89bd`. GyroRank `main` has since moved to `d6bbe77` and deleted the controller. The two vendored copies differ (see README, "Header differences").
+- **Upstream license:** at the commits above, both upstream repositories ship a dual AGPLv3 / commercial `LICENSE` (copied to `vendor/*/LICENSE.upstream`). The GyroRank header also carries its own dual-license banner. This repo's MIT `LICENSE` covers only the original code here. The vendored headers keep their upstream terms.
