@@ -1,0 +1,6 @@
+instances=1400 (n=2..8, 200 per n, half with ties)
+layers: BFS min == predicted on 1400/1400
+front:  BFS min == predicted on 1400/1400
+stable sort by layer attains predicted count on 1400/1400
+largest BFS distance seen: 24
+failures: none

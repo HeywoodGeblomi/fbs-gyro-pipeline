@@ -74,7 +74,7 @@ def main() -> int:
                                  "prym_rank": int(m["prym_rank"]), "oracle_rank": int(oracle[rid])})
             if n == min(a.sizes):
                 with open(out / f"merged_n{n}_{fam}.csv", "w", newline="") as fh:
-                    w = csv.writer(fh)
+                    w = csv.writer(fh, lineterminator="\n")
                     w.writerow(list(res.merged.dtype.names) + ["oracle_layer"])
                     for i, rec in enumerate(res.merged):
                         w.writerow([rec[k].item() for k in res.merged.dtype.names] + [int(oracle[i])])
@@ -82,9 +82,9 @@ def main() -> int:
                   f"front(G/P)={g['front_size']}/{p['front_size']} dis={len(res.disagreements)}", flush=True)
 
     with open(out / "runs.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=RUN_FIELDS); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(fh, fieldnames=RUN_FIELDS, lineterminator="\n"); w.writeheader(); w.writerows(rows)
     with open(out / "disagreements.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["family", "n", "row_id", "x", "y", "gyrorank_rank",
+        w = csv.DictWriter(fh, lineterminator="\n", fieldnames=["family", "n", "row_id", "x", "y", "gyrorank_rank",
                                            "prym_rank", "oracle_rank"])
         w.writeheader(); w.writerows(dis_rows)
     write_summary(out, rows, dis_rows, a.psi)
