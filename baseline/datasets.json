@@ -1,0 +1,30 @@
+{
+ "generator": "experiments/datasets.py make_dataset(family, n, seed)",
+ "family": "independent",
+ "psi": "0.9",
+ "columns": [
+  "x",
+  "y",
+  "score"
+ ],
+ "datasets": [
+  {
+   "name": "small",
+   "n": 1000,
+   "seed": 20261203001,
+   "data_sha256": "bb158a77f6509658f544d09a6387cd8750bd47145aab793ddcc3ae7efcfcb102"
+  },
+  {
+   "name": "medium",
+   "n": 5000,
+   "seed": 20261203002,
+   "data_sha256": "19ad26f6f7c22a8ec84748dc2e2fd0d6b686f0ca90cb4e25aff12d5f495213ce"
+  },
+  {
+   "name": "large",
+   "n": 10000,
+   "seed": 20261203003,
+   "data_sha256": "6d59ae99d98f7628402523455a10492e48776e91e7173dd7261ba38b5876ac15"
+  }
+ ]
+}

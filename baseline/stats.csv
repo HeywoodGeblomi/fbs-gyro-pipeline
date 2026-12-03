@@ -1,0 +1,43 @@
+dataset,n,lane,metric,count,mean,std,var,min,max,median,q25,q75,iqr,skew,excess_kurtosis,shape
+small,1000,fbs,wall_s,20,0.0979599,0.00460571,2.12126e-05,0.092224,0.109417,0.096564,0.0948168,0.099896,0.00507925,1.53174,2.06627,right-skewed
+small,1000,gyrorank,wall_s,20,0.0012898,0.000516497,2.66769e-07,0.00047,0.002499,0.0012985,0.0009455,0.00154675,0.00060125,0.574187,0.206048,right-skewed
+small,1000,prymgyrosort,wall_s,20,0.00090075,0.000517158,2.67452e-07,0.000329,0.002373,0.0007725,0.00053975,0.00099025,0.0004505,1.50697,2.33294,right-skewed
+small,1000,pipeline (total),wall_s,20,0.107329,0.00510398,2.60506e-05,0.101342,0.119863,0.106226,0.103916,0.109289,0.00537275,1.33296,1.29693,right-skewed
+small,1000,fbs,fbs_k_star,20,98480,0,0,98480.0,98480.0,98480.0,,,,,,deterministic
+small,1000,fbs,fbs_swaps,20,98480,0,0,98480.0,98480.0,98480.0,,,,,,deterministic
+small,1000,fbs,fbs_delta0,20,246910,0,0,246910.0,246910.0,246910.0,,,,,,deterministic
+small,1000,fbs,fbs_delta_star,20,49950,0,0,49950.0,49950.0,49950.0,,,,,,deterministic
+small,1000,fbs,fbs_kemeny_inversions,20,98480,0,0,98480.0,98480.0,98480.0,,,,,,deterministic
+small,1000,gyrorank,gyrorank_layers,20,56,0,0,56.0,56.0,56.0,,,,,,deterministic
+small,1000,prym,prym_layers,20,56,0,0,56.0,56.0,56.0,,,,,,deterministic
+small,1000,gyrorank,gyrorank_front_size,20,6,0,0,6.0,6.0,6.0,,,,,,deterministic
+small,1000,prym,prym_front_size,20,6,0,0,6.0,6.0,6.0,,,,,,deterministic
+small,1000,rank,rank_disagreements,20,0,0,0,0.0,0.0,0.0,,,,,,deterministic
+medium,5000,fbs,wall_s,20,2.48759,0.125742,0.0158111,2.26064,2.75859,2.52561,2.37322,2.57934,0.206117,0.0333158,-0.422352,roughly symmetric
+medium,5000,gyrorank,wall_s,20,0.0024593,0.000427039,1.82362e-07,0.001576,0.003037,0.0025515,0.00228825,0.0027415,0.00045325,-0.682643,-0.323856,left-skewed
+medium,5000,prymgyrosort,wall_s,20,0.0018471,0.000460299,2.11875e-07,0.001457,0.002866,0.001647,0.001514,0.0020265,0.0005125,1.19025,-0.102295,right-skewed
+medium,5000,pipeline (total),wall_s,20,2.51052,0.126724,0.016059,2.28328,2.78168,2.54895,2.39546,2.60219,0.206727,0.0316426,-0.471793,roughly symmetric
+medium,5000,fbs,fbs_k_star,20,2556047,0,0,2556047.0,2556047.0,2556047.0,,,,,,deterministic
+medium,5000,fbs,fbs_swaps,20,2556047,0,0,2556047.0,2556047.0,2556047.0,,,,,,deterministic
+medium,5000,fbs,fbs_delta0,20,6361844,0,0,6361844.0,6361844.0,6361844.0,,,,,,deterministic
+medium,5000,fbs,fbs_delta_star,20,1249750,0,0,1249750.0,1249750.0,1249750.0,,,,,,deterministic
+medium,5000,fbs,fbs_kemeny_inversions,20,2556047,0,0,2556047.0,2556047.0,2556047.0,,,,,,deterministic
+medium,5000,gyrorank,gyrorank_layers,20,130,0,0,130.0,130.0,130.0,,,,,,deterministic
+medium,5000,prym,prym_layers,20,130,0,0,130.0,130.0,130.0,,,,,,deterministic
+medium,5000,gyrorank,gyrorank_front_size,20,10,0,0,10.0,10.0,10.0,,,,,,deterministic
+medium,5000,prym,prym_front_size,20,10,0,0,10.0,10.0,10.0,,,,,,deterministic
+medium,5000,rank,rank_disagreements,20,0,0,0,0.0,0.0,0.0,,,,,,deterministic
+large,10000,fbs,wall_s,20,13.9243,17.8001,316.842,9.51712,89.5369,9.85548,9.75345,10.3056,0.552161,4.46987,19.9858,"right-skewed, heavy-tailed"
+large,10000,gyrorank,wall_s,20,0.004183,0.000611987,3.74528e-07,0.003016,0.005107,0.0041765,0.00379275,0.004629,0.00083625,-0.257494,-0.945407,roughly symmetric
+large,10000,prymgyrosort,wall_s,20,0.0034403,0.000557747,3.11081e-07,0.002718,0.004808,0.0033025,0.00316025,0.0034365,0.00027625,1.34633,1.31509,right-skewed
+large,10000,pipeline (total),wall_s,20,13.9547,17.8002,316.846,9.5462,89.5677,9.88458,9.78481,10.3409,0.556095,4.46985,19.9857,"right-skewed, heavy-tailed"
+large,10000,fbs,fbs_k_star,20,9997793,0,0,9997793.0,9997793.0,9997793.0,,,,,,deterministic
+large,10000,fbs,fbs_swaps,20,9997793,0,0,9997793.0,9997793.0,9997793.0,,,,,,deterministic
+large,10000,fbs,fbs_delta0,20,24995086,0,0,24995086.0,24995086.0,24995086.0,,,,,,deterministic
+large,10000,fbs,fbs_delta_star,20,4999500,0,0,4999500.0,4999500.0,4999500.0,,,,,,deterministic
+large,10000,fbs,fbs_kemeny_inversions,20,9997793,0,0,9997793.0,9997793.0,9997793.0,,,,,,deterministic
+large,10000,gyrorank,gyrorank_layers,20,190,0,0,190.0,190.0,190.0,,,,,,deterministic
+large,10000,prym,prym_layers,20,190,0,0,190.0,190.0,190.0,,,,,,deterministic
+large,10000,gyrorank,gyrorank_front_size,20,8,0,0,8.0,8.0,8.0,,,,,,deterministic
+large,10000,prym,prym_front_size,20,8,0,0,8.0,8.0,8.0,,,,,,deterministic
+large,10000,rank,rank_disagreements,20,0,0,0,0.0,0.0,0.0,,,,,,deterministic

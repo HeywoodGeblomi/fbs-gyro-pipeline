@@ -1,0 +1,7 @@
+{
+ "platform": "Linux-6.12.113+-x86_64-with-glibc2.41",
+ "python": "3.13.5",
+ "numpy": "2.5.5",
+ "cpus": 8,
+ "runs_per_dataset": 20
+}
