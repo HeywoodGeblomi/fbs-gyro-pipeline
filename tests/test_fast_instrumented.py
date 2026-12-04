@@ -2,7 +2,7 @@
 import random
 
 from fbs_gyro.fbs import fair_bubble_sort
-from fbs_gyro.fast.engines import ENGINES, order_sha256
+from fbs_gyro.fast.engines import all_engines, order_sha256
 from fbs_gyro.fast.instrumented import PICK_REASON, fair_bubble_sort_instrumented
 
 
@@ -40,4 +40,5 @@ def test_samples_log_fields():
 
 
 def test_registry_has_reference():
-    assert ENGINES["reference"].same_policy and "p1_instrumented" in ENGINES
+    eng = all_engines()
+    assert eng["reference"].same_policy and "p1_instrumented" in eng

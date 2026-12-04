@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "bench"))
 from run_bench import load  # noqa: E402
 from fbs_gyro.machine import run_machine  # noqa: E402
-from fbs_gyro.fast.engines import ENGINES, order_sha256  # noqa: E402
+from fbs_gyro.fast.engines import all_engines, order_sha256  # noqa: E402
 
 PSI = "0.9"
 P1_REF = ROOT / "bench" / "fbs_speed" / "phase1_reference.csv"
@@ -60,7 +60,7 @@ def main() -> int:
     for ds, mode, score, attr, ids in inputs(Path(a.data_dir)):
         ref = None
         for name in engines:
-            eng = ENGINES[name]
+            eng = all_engines()[name]
             walls, cpus, loads, hashes = [], [], [], set()
             for _ in range(a.repeats):
                 loads.append(os.getloadavg()[0])
