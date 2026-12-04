@@ -1,0 +1,20 @@
+         4633 function calls in 0.002 seconds
+
+   Ordered by: internal time
+   List reduced from 45 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001    0.001    0.001 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:29(count_discordant_mergesort)
+        1    0.000    0.000    0.002    0.002 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:97(fair_bubble_sort)
+        1    0.000    0.000    0.000    0.000 {built-in method builtins.sorted}
+     2002    0.000    0.000    0.000    0.000 {built-in method builtins.min}
+     1000    0.000    0.000    0.000    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:25(_sign)
+     1000    0.000    0.000    0.000    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:105(<lambda>)
+        1    0.000    0.000    0.000    0.000 {built-in method _collections._count_elements}
+      491    0.000    0.000    0.000    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:131(insert)
+        3    0.000    0.000    0.000    0.000 /usr/lib/python3.13/fractions.py:203(__new__)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        1    0.000    0.000    0.000    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:75(delta_star_raw)
+        1    0.000    0.000    0.000    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:62(count_tied_pairs)
+
+
