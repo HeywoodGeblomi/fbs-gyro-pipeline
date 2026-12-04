@@ -2,6 +2,8 @@
 
 This repo answers one question: which rows are on the undominated (Pareto) front of two lower-is-better objectives, and how should every other row be ordered so that their segment meets Fair Bubble Sort's fairness threshold ψ on a protected attribute?
 
+> **Branch `fbs-phase5-permutation`: this breaks the "still bubble sort" identity.** The Phase 5 engine (`fbs_gyro/fast/eng_p5_permutation.py`) computes an optimal target permutation directly and applies it as one block rearrangement. Its output is not produced by adjacent swaps and is not the frozen FBS output; it has the same K\* (Kendall distance to rs) and meets Δ\*. See `fbs_gyro/fast/README_phase5.md`. The frozen `fbs_gyro/fbs.py` and the front-first machine are unchanged.
+
 ## Priority rule
 
 **The dominance front is primary.** The machine (`fbs_gyro/machine.py`, CLI `scripts/front_first.py`) ranks rows with PrymGyroSort `exact_rank_2d_fenwick`, seals the rank-1 front and places it first. FBS (the frozen `fbs_gyro/fbs.py`, imported read-only) then orders only the non-front rows for fairness. FBS never moves, reorders or sees a front row.
