@@ -1,0 +1,117 @@
+{
+ "case": "law_school.nonfront",
+ "n": 18687,
+ "swaps": 4087015,
+ "k_star": 4087015,
+ "delta0": 25633293,
+ "delta_star": 17459264,
+ "distinct_attr": 25,
+ "distinct_score": 110,
+ "reference_wall_s": 4.2421,
+ "reference_ns_per_swap": 1038.0,
+ "instrumented_loop_wall_s": 9.8149,
+ "instrumented_loop_cpu_s": 9.8093,
+ "output_sha256_reference": "d0c8d10a7d235062a9e6b365d8521e973f9602239e6b962ef59a59eeb604346f",
+ "output_sha256_instrumented": "d0c8d10a7d235062a9e6b365d8521e973f9602239e6b962ef59a59eeb604346f",
+ "hash_match": true,
+ "loadavg1_at_start": 1.5283203125,
+ "steal_s_during": 0.0,
+ "block_cpu_ns_per_swap_first_third": 2134.5,
+ "block_cpu_ns_per_swap_last_third": 2764.2,
+ "block_wall_ns_per_swap_median": 2241.0,
+ "block_wall_ns_per_swap_max": 4024.3,
+ "cprofile": {
+  "fair_bubble_sort": {
+   "ncalls": 1,
+   "tottime_s": 7.117
+  },
+  "count_discordant_mergesort": {
+   "ncalls": 1,
+   "tottime_s": 0.031
+  },
+  "<lambda>": {
+   "ncalls": 18687,
+   "tottime_s": 0.005
+  },
+  "insert": {
+   "ncalls": 4097442,
+   "tottime_s": 0.553
+  },
+  "<genexpr>": {
+   "ncalls": 26,
+   "tottime_s": 0.0
+  },
+  "concordance_counts": {
+   "ncalls": 1,
+   "tottime_s": 0.0
+  },
+  "remove": {
+   "ncalls": 4087015,
+   "tottime_s": 0.842
+  },
+  "_sign": {
+   "ncalls": 8192706,
+   "tottime_s": 1.069
+  }
+ },
+ "profile": {
+  "sample_every": 1000,
+  "block": 10000,
+  "n_samples": 4088,
+  "n_blocks": 408,
+  "scan_steps_total": 4087015,
+  "max_len_L": 10552,
+  "setup_ns": 36591481,
+  "loop_wall_ns": 9814906731,
+  "loop_cpu_ns": 9809275771,
+  "tied_neighbour_recomputes": 828913,
+  "hist_dt_log2": {
+   "11": 953676,
+   "12": 3056973,
+   "13": 69957,
+   "14": 5051,
+   "15": 1085,
+   "16": 223,
+   "17": 44,
+   "18": 3,
+   "19": 1,
+   "20": 1,
+   "22": 1
+  },
+  "hist_len_L_log2": {
+   "14": 4087015
+  },
+  "hist_jump_log2": {
+   "0": 1,
+   "1": 1014369,
+   "2": 3041634,
+   "3": 27748,
+   "4": 2417,
+   "5": 435,
+   "6": 21,
+   "15": 390
+  },
+  "hist_fifo_age_log2": {
+   "0": 1,
+   "1": 1,
+   "2": 2,
+   "3": 4,
+   "4": 8,
+   "5": 16,
+   "6": 32,
+   "7": 64,
+   "8": 128,
+   "9": 256,
+   "10": 512,
+   "11": 1024,
+   "12": 2048,
+   "13": 4096,
+   "14": 4078823
+  },
+  "hist_list_ops": {
+   "0/1": 868136,
+   "1/1": 2348958,
+   "2/1": 869921
+  }
+ }
+}
