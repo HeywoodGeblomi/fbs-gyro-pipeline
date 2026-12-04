@@ -1,0 +1,32 @@
+| dataset | mode | n | engine | wall s (median of 5) | CPU s | speedup vs ref | K* | swaps | K* match | output-hash match | load avg |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| compas | nonfront | 7205 | reference | 2.4113 | 2.4111 | 1.0 | 2383666 | 2383666 | True | True | 2.22 |
+| compas | nonfront | 7205 | p2_c_fifo | 0.0289 | 0.0289 | 83.44 | 2383666 | 2383666 | True | True | 2.22 |
+| compas | nonfront | 7205 | p2_c_fenwick | 0.1175 | 0.1175 | 20.52 | 2383666 | 2383666 | True | False | 2.22 |
+| compas | nonfront | 7205 | p2_c_fenwick_prym | 0.2281 | 0.2281 | 10.57 | 2383666 | 2383666 | True | False | 2.21 |
+| compas | nonfront | 7205 | p2_py_fenwick | 6.6181 | 6.6154 | 0.36 | 2383666 | 2383666 | True | False | 2.25 |
+| compas | all | 7214 | reference | 2.1069 | 2.1067 | 1.0 | 2391763 | 2391763 | True | True | 2.0 |
+| compas | all | 7214 | p2_c_fifo | 0.023 | 0.023 | 91.6 | 2391763 | 2391763 | True | True | 1.85 |
+| compas | all | 7214 | p2_c_fenwick | 0.1094 | 0.1093 | 19.26 | 2391763 | 2391763 | True | False | 1.85 |
+| compas | all | 7214 | p2_c_fenwick_prym | 0.2166 | 0.2166 | 9.73 | 2391763 | 2391763 | True | False | 1.85 |
+| compas | all | 7214 | p2_py_fenwick | 6.5548 | 6.5542 | 0.32 | 2391763 | 2391763 | True | False | 1.69 |
+| german_credit | nonfront | 997 | reference | 0.0013 | 0.0013 | 1.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | nonfront | 997 | p2_c_fifo | 0.0001 | 0.0001 | 13.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | nonfront | 997 | p2_c_fenwick | 0.0001 | 0.0001 | 13.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | nonfront | 997 | p2_c_fenwick_prym | 0.0001 | 0.0001 | 13.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | nonfront | 997 | p2_py_fenwick | 0.0014 | 0.0014 | 0.93 | 0 | 0 | True | True | 1.58 |
+| german_credit | all | 1000 | reference | 0.0014 | 0.0014 | 1.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | all | 1000 | p2_c_fifo | 0.0001 | 0.0001 | 14.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | all | 1000 | p2_c_fenwick | 0.0001 | 0.0001 | 14.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | all | 1000 | p2_c_fenwick_prym | 0.0001 | 0.0001 | 14.0 | 0 | 0 | True | True | 1.58 |
+| german_credit | all | 1000 | p2_py_fenwick | 0.0015 | 0.0015 | 0.93 | 0 | 0 | True | True | 1.58 |
+| law_school | nonfront | 18687 | reference | 4.0494 | 4.0488 | 1.0 | 4087015 | 4087015 | True | True | 1.53 |
+| law_school | nonfront | 18687 | p2_c_fifo | 0.0425 | 0.0424 | 95.28 | 4087015 | 4087015 | True | True | 1.44 |
+| law_school | nonfront | 18687 | p2_c_fenwick | 0.2274 | 0.2273 | 17.81 | 4087015 | 4087015 | True | False | 1.44 |
+| law_school | nonfront | 18687 | p2_c_fenwick_prym | 0.4203 | 0.4203 | 9.63 | 4087015 | 4087015 | True | False | 1.41 |
+| law_school | nonfront | 18687 | p2_py_fenwick | 13.4502 | 13.4488 | 0.3 | 4087015 | 4087015 | True | False | 1.32 |
+| law_school | all | 18692 | reference | 3.9597 | 3.9592 | 1.0 | 4073897 | 4073897 | True | True | 1.78 |
+| law_school | all | 18692 | p2_c_fifo | 0.0399 | 0.0399 | 99.24 | 4073897 | 4073897 | True | True | 1.9 |
+| law_school | all | 18692 | p2_c_fenwick | 0.2133 | 0.2133 | 18.56 | 4073897 | 4073897 | True | False | 1.91 |
+| law_school | all | 18692 | p2_c_fenwick_prym | 0.4108 | 0.4108 | 9.64 | 4073897 | 4073897 | True | False | 1.91 |
+| law_school | all | 18692 | p2_py_fenwick | 13.8329 | 13.8311 | 0.29 | 4073897 | 4073897 | True | False | 1.92 |
