@@ -1,0 +1,10 @@
+n=2 label_multisets=2 starts_per_multiset=2 pairs_checked=4 targetA_ok=4 targetB_ok=4 max_dist=1
+n=3 label_multisets=4 starts_per_multiset=6 pairs_checked=24 targetA_ok=24 targetB_ok=24 max_dist=3
+n=4 label_multisets=8 starts_per_multiset=24 pairs_checked=192 targetA_ok=192 targetB_ok=192 max_dist=6
+n=5 label_multisets=16 starts_per_multiset=120 pairs_checked=1920 targetA_ok=1920 targetB_ok=1920 max_dist=10
+n=6 label_multisets=32 starts_per_multiset=720 pairs_checked=23040 targetA_ok=23040 targetB_ok=23040 max_dist=15
+n=7 label_multisets=64 starts_per_multiset=5040 pairs_checked=322560 targetA_ok=322560 targetB_ok=322560 max_dist=21
+n=8 label_multisets=128 starts_per_multiset=40320 pairs_checked=5160960 targetA_ok=5160960 targetB_ok=5160960 max_dist=28
+n=9 label_multisets=256 starts_per_multiset=362880 pairs_checked=92897280 targetA_ok=92897280 targetB_ok=92897280 max_dist=36
+n=10 label_multisets=512 starts_per_multiset=3628800 pairs_checked=1857945600 targetA_ok=1857945600 targetB_ok=1857945600 max_dist=45
+all n=2..10 exit 0; n=10 took ~105 s wall on 8 cores

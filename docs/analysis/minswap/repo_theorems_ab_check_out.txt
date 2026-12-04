@@ -1,0 +1,7 @@
+n=1: cumulative cases=108 thmA_ok=108 thmB_ok=108
+n=2: cumulative cases=1728 thmA_ok=1728 thmB_ok=1728
+n=3: cumulative cases=27972 thmA_ok=27972 thmB_ok=27972
+n=4: cumulative cases=474120 thmA_ok=474120 thmB_ok=474120
+n=5: cumulative cases=475092 thmA_ok=475092 thmB_ok=475092
+n=6: cumulative cases=478008 thmA_ok=478008 thmB_ok=478008
+failures: none
