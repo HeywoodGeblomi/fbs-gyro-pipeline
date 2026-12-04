@@ -1,0 +1,70 @@
+{
+ "case": "german_credit.nonfront",
+ "n": 997,
+ "swaps": 0,
+ "k_star": 0,
+ "delta0": 7277,
+ "delta_star": 49650,
+ "distinct_attr": 53,
+ "distinct_score": 918,
+ "reference_wall_s": 0.002,
+ "reference_ns_per_swap": null,
+ "instrumented_loop_wall_s": 0.0,
+ "instrumented_loop_cpu_s": 0.0,
+ "output_sha256_reference": "d4c2d97e5df9b9199c2d78e654a314b4daac1901c514f8cf318b1bf71346c301",
+ "output_sha256_instrumented": "d4c2d97e5df9b9199c2d78e654a314b4daac1901c514f8cf318b1bf71346c301",
+ "hash_match": true,
+ "loadavg1_at_start": 1.9931640625,
+ "steal_s_during": 0.0,
+ "block_cpu_ns_per_swap_first_third": null,
+ "block_cpu_ns_per_swap_last_third": null,
+ "block_wall_ns_per_swap_median": null,
+ "block_wall_ns_per_swap_max": null,
+ "cprofile": {
+  "fair_bubble_sort": {
+   "ncalls": 1,
+   "tottime_s": 0.0
+  },
+  "count_discordant_mergesort": {
+   "ncalls": 1,
+   "tottime_s": 0.001
+  },
+  "<lambda>": {
+   "ncalls": 997,
+   "tottime_s": 0.0
+  },
+  "concordance_counts": {
+   "ncalls": 1,
+   "tottime_s": 0.0
+  },
+  "insert": {
+   "ncalls": 490,
+   "tottime_s": 0.0
+  },
+  "<genexpr>": {
+   "ncalls": 54,
+   "tottime_s": 0.0
+  },
+  "_sign": {
+   "ncalls": 997,
+   "tottime_s": 0.0
+  }
+ },
+ "profile": {
+  "sample_every": 1000,
+  "block": 10000,
+  "n_samples": 0,
+  "n_blocks": 0,
+  "scan_steps_total": 0,
+  "max_len_L": 0,
+  "setup_ns": 1714389,
+  "loop_wall_ns": 7395,
+  "loop_cpu_ns": 4622,
+  "tied_neighbour_recomputes": 0,
+  "hist_dt_log2": {},
+  "hist_len_L_log2": {},
+  "hist_jump_log2": {},
+  "hist_fifo_age_log2": {},
+  "hist_list_ops": {}
+ }
+}
