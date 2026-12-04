@@ -2,7 +2,7 @@
 
 This repo answers one question: which rows are on the undominated (Pareto) front of two lower-is-better objectives, and how should every other row be ordered so that their segment meets Fair Bubble Sort's fairness threshold ψ on a protected attribute?
 
-> **Branch `fbs-phase5-permutation`: this breaks the "still bubble sort" identity.** The Phase 5 engine (`fbs_gyro/fast/eng_p5_permutation.py`) computes an optimal target permutation directly and applies it as one block rearrangement. Its output is not produced by adjacent swaps and is not the frozen FBS output; it has the same K\* (Kendall distance to rs) and meets Δ\*. See `fbs_gyro/fast/README_phase5.md`. The frozen `fbs_gyro/fbs.py` and the front-first machine are unchanged.
+> **Phase 5 is not bubble sort.** The engine `fbs_gyro/fast/eng_p5_permutation.py` builds an optimal order directly and applies it as one rearrangement. That order is not produced by adjacent swaps and is not the frozen FBS order. Its Kendall distance to rs equals K\* and it meets Δ\* (Theorem A). See `fbs_gyro/fast/README_phase5.md`. The frozen `fbs_gyro/fbs.py` and the front-first machine do not call it.
 
 ## Priority rule
 
@@ -78,15 +78,28 @@ That layer checker is a Phase 4 candidate and is not yet integrated (see `PROTOC
 
 ## Parity invariant (Observation 1 and Alg. 1 line 4)
 
-- **One pair per swap.** An adjacent swap flips the orientation of exactly one pair. So the signed imbalance `N↗ − N↘` changes by exactly ±2, and no other pair is affected (Observation 1).
-- **Parity is preserved.** As a consequence, `Δ = |N↗ − N↘|` keeps the parity of Δ0. If the raw threshold `⌊(1−ψ)·n(n−1)/2⌋` were 0 while Δ0 is odd, the target would be unreachable. That is why Alg. 1 line 4 sets `Δ* ← max(⌊(1−ψ)n(n−1)/2⌋, Δ0 mod 2)`.
-- **FBS swaps never cross zero.** FBS only swaps majority-sign pairs (`σ[k] = µ`) while `Δ > Δ* ≥ Δ0 mod 2`. So every FBS swap lowers Δ by exactly 2. It therefore stops after exactly `K* = ⌈(Δ0 − Δ*)/2⌉` swaps (Proposition 1). No feasible ranking is closer to rs in unweighted Kemeny distance (Theorem 1).
+- **One pair per swap.** An adjacent swap of the attribute values p then q changes S = N↗ − N↘ by −2·sign(q − p), and no other pair. The change is 0 when p = q, and ±2 when they differ.
+- **Parity is preserved.** Δ = |S| therefore keeps the parity of Δ0. If the raw threshold `⌊(1−ψ)·n(n−1)/2⌋` were 0 while Δ0 is odd, the target would be unreachable. That is why Alg. 1 line 4 sets `Δ* ← max(⌊(1−ψ)n(n−1)/2⌋, Δ0 mod 2)`.
+- **FBS swaps never cross zero.** FBS only swaps a strict majority-sign pair (`σ[k] = µ`), never a tie. While Δ > Δ\*, that swap changes S by −2µ, so Δ falls by 2 and does not pass through 0. The loop stops after exactly `K* = max(0, ⌈(Δ0 − Δ*)/2⌉)` swaps.
 
-**Tests** (`tests/test_fbs.py`):
-- The signed ±2 holds for arbitrary adjacent swaps.
+**Theorem A.** On one segment, rs is descending score with ties broken by ascending row id (`fbs.py` lines 104–105). Let m be the length of the segment, Δ0 = Δ(rs), and Δ\* = max(⌊(1−ψ)·C(m, 2)⌋, Δ0 mod 2) (`fbs.py` lines 75–80 and 116–117). Then
+
+K\* = max(0, ⌈(Δ0 − Δ\*)/2⌉)
+
+(`fbs.py` line 118) is the minimum Kendall distance from rs to any order of the segment with Δ ≤ Δ\*. The frozen loop attains it: the number of adjacent swaps it performs (`fbs.py` lines 163–192) and the Kendall distance from rs to its output are both K\*.
+
+**Proof.** Each adjacent swap changes Δ by at most 2, so an order at Kendall distance d has Δ ≥ Δ0 − 2d. If that order is feasible, d ≥ K\*. When Δ0 ≤ Δ\*, K\* = 0 and rs itself is feasible. For the matching upper bound, the loop runs only while Δ > Δ\*. Then Δ ≥ 2: Δ = 1 cannot occur in the loop, because Δ\* is at least Δ mod 2. The sign µ of S is nonzero, and some adjacent pair has sign µ. If none did, the sequence would be weakly monotone against µ and the strict count in the µ direction would be 0. Swapping that pair changes S by −2µ, so Δ falls by exactly 2. The loop therefore stops after exactly K\* swaps on a feasible order. That order is at most K\* adjacent swaps from rs, so its Kendall distance is at most K\*, and the lower bound makes it equal.
+
+Tied scores do not change the argument: they only fix rs, by ascending row id. Tied attribute values change S by 0 and are never the swapped pair. The same identity is what `tests/test_kstar_theorems.py` checks on every score and attribute in {0, 1, 2} for n ≤ 3, including those ties.
+
+**Phase 5 attains the same distance and does not perform the swaps.** `fbs_target_perm` (`fbs_gyro/fast/csrc/fbs_perm.cpp`) inverts exactly K\* strict µ pairs and no others: a stable sort, in the −µ direction, of the shortest prefix of rs whose µ pairs cover the budget, with the boundary item inserted so the remaining budget is µ pairs against that item, and the suffix left in rs order. Equal attribute values stay in rs order, so a tie is not inverted. The Kendall distance to rs is K\*, and Δ on the output is Δ0 − 2K\* ≤ Δ\*. The engine's `swaps` field stores that distance (`eng_p5_permutation.py`); it is not a count of adjacent swaps executed. The output need not be the frozen FIFO order. One witness, ψ = 0.9, all four scores tied at 0 and attributes (0, 0, 1, 2): both orders are at distance K\* = 2, and they differ. The front-first machine does not call this engine.
+
+**Tests** (`tests/test_fbs.py`, `tests/test_kstar_theorems.py`):
+- The signed change is −2·sign(q − p), including 0 on a tie.
 - Each FBS swap lowers Δ by exactly 2, against an O(n²) recount after every swap.
 - The swap count equals K\* and equals |Inv(rs, r_FBS)| (300 random instances, with and without ties).
 - For n ≤ 7, BFS over all permutations gives the same minimum swap count as FBS.
+- Theorem A on the {0, 1, 2} grid for n ≤ 3, with tied scores and tied attributes, and the Phase 5 distance on that grid.
 
 ## How FBS and the headers map (honest version)
 
@@ -147,7 +160,7 @@ Single run per cell. The lanes run concurrently. See `results/SUMMARY.md` for Δ
 1. **Observation 1 wording.** It states `Δ(r′) − Δ(r) ∈ {−2, +2}`. The proof of Proposition 1 notes that Δ can stay the same when `N↗ − N↘` crosses zero (Δ = 1). We read Observation 1 as a statement about the *signed* difference, and test it that way. FBS swaps never hit the Δ = 1 case, because `Δ* ≥ Δ0 mod 2`.
 2. **"k\* ← any element of L" (line 8).** We take the **head** of L. L is built in ascending position order, and newly eligible positions are appended at the tail. By Theorem 1, any choice gives the same K\* and the same Kemeny distance. The output permutation can differ between choices.
 3. **Ties.**
-   - **Attribute ties** follow the paper's §4 tie rule: σ = 0, tied pairs are never swapped and count in neither N↗ nor N↘. Lemma 3 still holds with ties: if no adjacent strict ascent exists, the sequence is non-increasing and N↗ = 0.
+   - **Attribute ties** follow the paper's §4 tie rule: σ = 0, tied pairs are never swapped and count in neither N↗ nor N↘. An adjacent swap of a tied pair changes S by 0 (Theorem A). Lemma 3 still holds with ties: if no adjacent strict ascent exists, the sequence is non-increasing and N↗ = 0.
    - **Score ties** in rs are broken by ascending row id.
 4. **ψ is converted exactly** with `Fraction(str(ψ))`, so floating-point error cannot change Δ\*.
 5. **Only Algorithm 1 (unweighted) is implemented.** The weighted heap variant (Algorithm 2, Proposition 2) is not.
@@ -171,14 +184,28 @@ For the matching upper bound, sort rs stably by ascending layer. The result lies
 
 **Why the count needs tiers.** The lower bound is only "at least |V|." Equality needs some target ranking whose disagreements with rs are V and nothing else. Ranked tiers give that ranking: the stable sort. A general poset need not. Counterexample: the only relation is a before b, c is unrelated, and the start is (b, c, a). One relation is violated. One adjacent swap reaches (c, b, a) or (b, a, c), and both still have b before a. The nearest linear extensions are (c, a, b) and (a, b, c), at distance 2. `tests/test_layer_swap_scope.py` records this. Geodesic convexity does not fill the gap. Studený and Kratochvíl, arXiv:2511.11785v5, Theorem 9, show that the linear extensions of posets are exactly the geodetically convex sets in the permutohedral graph. That constrains shortest paths between extensions. It does not make the distance from an outside ranking equal the number of violated relations.
 
+**Theorem B.** Let T_M be the rankings that put every layer-1 row first and whose non-front block has Δ ≤ Δ\*, with Δ\* and K\* computed on that block exactly as the machine computes them (`machine.py` lines 109–121 and 128; divergence rule 5). The minimum Kendall distance from rs to a ranking in T_M is |V_front| + K\*, and the machine output attains it.
+
+**Proof.** Split the pairs of any ranking r in T_M. Every front-first ranking disagrees with rs on exactly the pairs in V_front. Front-versus-front pairs contribute a Kendall cost, which is 0 for the rs order of the front and positive for any other order, so every closest ranking keeps the front as in rs (rules 2 and 3). Pairs inside the non-front block contribute the Kendall distance from rs on those rows to r's block, which is at least K\* by Theorem A. The machine keeps that front order and runs the frozen loop on the non-front rows, so the distance is |V_front| + K\*. Ordering the same block with the Phase 5 permutation is a different ranking in T_M at the same distance, because that permutation is also at distance K\* from the block's rs. The machine does not do that; its block is the frozen loop's output.
+
+Tied scores and tied attribute values are inside this statement. Score ties break by ascending row id on the whole rs and, because the non-front rows are taken from rs in that order, on the block as well. Attribute ties are the 0 case of Theorem A's lemma. The same grid as Theorem A, read through `run_machine`, is the check in `tests/test_kstar_theorems.py`.
+
+**K\* is not a layer-pair count.** |V_front|, |V_layers|, and |V_layers| restricted to non-front pairs are the counts from the min-swap section. None of equality, ≤, or ≥ relates K\* to any of them on every input. Smallest witnesses at ψ = 0.9 with score = n, n−1, …, 1, so rs is rows 0..n−1, and with x = y:
+
+| n | x = y | layers | K\* | \|V_front\| | \|V_layers\| | \|V_layers\| on non-front |
+|---:|---|---|---:|---:|---:|---:|
+| 4 | (0, 1, 2, 3) | 1, 2, 3, 4 | 1 | 0 | 0 | 0 |
+| 3 | (0, 2, 1) | 1, 3, 2 | 0 | 0 | 1 | 1 |
+| 2 | (1, 0) | 2, 1 | 0 | 1 | 1 | 0 |
+
+On the chain, the non-front attribute is (1, 2, 3), so Δ0 = 3, Δ\* = 1, and K\* = 1, while every layer count is 0. On n = 3 the non-front pair is out of layer order and K\* = 0. On n = 2 the single non-front row forces K\* = 0 while both full-order counts are 1. The three-lane runner's K\* is a further different number: it is Theorem A on all rows, not on the non-front block. On the n = 3 chain x = y = (0, 1, 2) the machine has K\* = 0 and the all-rows run has K\* = 1.
+
 **Scope.**
 
-- **K\* is FBS's count, and this proof leaves it there.** In this repo K\* means ⌈(Δ0 − Δ\*)/2⌉ on the non-front rows (divergence rule 5; FBS Proposition 1). It counts swaps that bring the protected attribute x, on that segment, to the CPP threshold. |V_front| and |V_layers| count layer-order disagreements with rs. They are different numbers. Nothing above proves K\*, and nothing above equates K\* with either count.
-- **The setup is the check script.** Start rs as above, targets T_front and T_layers, adjacent swaps of the full order, layers used only as tiers. The algebra does not use the Fenwick sweep that produced the labels. The claim on record is this instance.
-- **The front-first machine uses only the T_front half, and only before FBS.** `fbs_gyro/machine.py` does not walk from rs by swaps. It splits rs into the stable T_front order: layer-1 rows in rs order, then the other rows in rs order (rules 2 and 3). That order is the closest ranking in T_front, at distance |V_front| from rs. FBS then reorders only the non-front block, starting from rs on those rows, toward the CPP threshold. The sealed front stays first, so the output stays in T_front. Swaps inside the non-front block add disagreements with rs that |V_front| does not count, so the output is not in general a closest member of T_front. That block's swap count is K\* as divergence rule 5 defines it; the argument here does not re-derive it. Layers 2 and higher do not set the non-front order (rule 3), so the output fails to lie in T_layers whenever those layers are out of order, and |V_layers| is not a count of swaps the machine runs.
-- **The three-lane runner is outside the statement.** `fbs_gyro/pipeline.py` starts FBS from rs on every row and aims at the CPP threshold. Its dominance lanes attach labels. Neither lane measures distance to T_front or T_layers.
-
-K\* and the min-swap count are different targets. That is why the priority rule and the divergence rules above exist.
+- **These two theorems are the unweighted count on the frozen loop.** K\*, Δ0, and Δ\* are computed in `fbs.py` as cited above. Phase 2–5 did not edit `fbs.py` or `machine.py`. The Phase 5 engine attains Theorem A's distance and is not the machine's output. The weighted heap in `fbs_gyro/fast/eng_p4_early_abort.py` also finishes at unweighted distance K\*, because it still performs K\* adjacent µ swaps; the objective it optimises is the score-gap weighted distance, which these theorems do not address. That file's budget path can stop after fewer than K\* swaps, before Δ ≤ Δ\*, and that truncated order is not a Theorem A attainment.
+- **The layer min-swap is a different target.** Its setup is the check script: rs, T_front, and T_layers. The distance into T_front is |V_front|, with no fairness constraint. Theorem B adds the constraint on the non-front block, and the extra term is K\*. When K\* > 0 the machine output is a closest member of T_M and is not a closest member of T_front.
+- **T_layers is still not the machine's target.** Layers 2 and higher do not set the non-front order (rule 3), so the output fails to lie in T_layers whenever those layers are out of order, and |V_layers| is not a count of swaps the machine runs.
+- **The three-lane runner is outside Theorem B.** `fbs_gyro/pipeline.py` starts FBS from rs on every row. Its dominance lanes attach labels. Neither lane measures distance into T_M.
 
 ## Protocol, frozen policy and baseline
 
