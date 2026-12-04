@@ -1,0 +1,12 @@
+n=1: checked 2 (x, y, psi) cases; K* from repo fbs.py == independent formula on all; repo oracle layers == peel on all
+n=2: checked 48 (x, y, psi) cases; K* from repo fbs.py == independent formula on all; repo oracle layers == peel on all
+n=3: checked 3645 (x, y, psi) cases; K* from repo fbs.py == independent formula on all; repo oracle layers == peel on all
+n=4: checked 524288 (x, y, psi) cases; K* from repo fbs.py == independent formula on all; repo oracle layers == peel on all
+('V_front', 'K*<count', 'any psi') {'n': 2, 'x': (0, 0), 'y': (1, 0), 'layers': [2, 1], 'psi': '0', 'kstar': 0, 'V_layers': 1, 'V_front': 1}
+('V_front', 'K*<count', 'psi=0.9') {'n': 2, 'x': (0, 0), 'y': (1, 0), 'layers': [2, 1], 'psi': '0.9', 'kstar': 0, 'V_layers': 1, 'V_front': 1}
+('V_front', 'K*>count', 'any psi') {'n': 3, 'x': (0, 0, 1), 'y': (0, 0, 0), 'layers': [1, 1, 2], 'psi': '2/3', 'kstar': 1, 'V_layers': 0, 'V_front': 0}
+('V_front', 'K*>count', 'psi=0.9') {'n': 3, 'x': (0, 0, 1), 'y': (0, 0, 0), 'layers': [1, 1, 2], 'psi': '0.9', 'kstar': 1, 'V_layers': 0, 'V_front': 0}
+('V_layers', 'K*<count', 'any psi') {'n': 2, 'x': (0, 0), 'y': (1, 0), 'layers': [2, 1], 'psi': '0', 'kstar': 0, 'V_layers': 1, 'V_front': 1}
+('V_layers', 'K*<count', 'psi=0.9') {'n': 2, 'x': (0, 0), 'y': (1, 0), 'layers': [2, 1], 'psi': '0.9', 'kstar': 0, 'V_layers': 1, 'V_front': 1}
+('V_layers', 'K*>count', 'any psi') {'n': 3, 'x': (0, 0, 1), 'y': (0, 0, 0), 'layers': [1, 1, 2], 'psi': '2/3', 'kstar': 1, 'V_layers': 0, 'V_front': 0}
+('V_layers', 'K*>count', 'psi=0.9') {'n': 3, 'x': (0, 0, 1), 'y': (0, 0, 0), 'layers': [1, 1, 2], 'psi': '0.9', 'kstar': 1, 'V_layers': 0, 'V_front': 0}
