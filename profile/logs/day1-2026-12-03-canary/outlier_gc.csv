@@ -1,0 +1,2 @@
+run,wall_s,cpu_s,gc_collections,gc_gen2,gc_pause_total_ms,gc_pause_max_ms,maxrss_kb
+1,10.195,10.168,5,0,4.88,4.67,44480
