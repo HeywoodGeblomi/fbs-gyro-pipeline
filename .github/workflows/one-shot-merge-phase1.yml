@@ -1,0 +1,38 @@
+# One-shot: merge fbs-phase1-profile into main with a --no-ff merge commit,
+# then remove this workflow file in a follow-up commit. Never force-pushes.
+name: one-shot-merge-phase1
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/one-shot-merge-phase1.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge fbs-phase1-profile into main and self-remove
+        run: |
+          set -euo pipefail
+          git config user.name "Heywood Geblomi"
+          git config user.email "311261570+HeywoodGeblomi@users.noreply.github.com"
+          git fetch origin main fbs-phase1-profile
+          git checkout main
+          git pull --ff-only origin main
+          if git merge-base --is-ancestor origin/fbs-phase1-profile HEAD; then
+            echo "fbs-phase1-profile already an ancestor of main"
+          else
+            git merge --no-ff origin/fbs-phase1-profile -m "Merge branch 'fbs-phase1-profile'"
+          fi
+          wf=".github/workflows/one-shot-merge-phase1.yml"
+          if [ -f "$wf" ]; then
+            rm "$wf"
+            git add -u -- "$wf"
+            git commit -m "Remove one-shot phase-1 merge workflow"
+          fi
+          git push origin main
