@@ -1,0 +1,4 @@
+Negative control: exhaustive.c with predA changed from strict (a>b) to weak (a>=b); n=6. Expected: the checker must report mismatches.
+A mismatch mask=2 r=3 d=0 pred=7
+A mismatch mask=2 r=4 d=0 pred=7
+n=6 label_multisets=32 starts_per_multiset=720 pairs_checked=23040 targetA_ok=720 targetB_ok=23040 max_dist=15
