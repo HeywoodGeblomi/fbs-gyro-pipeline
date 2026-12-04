@@ -34,7 +34,7 @@ This repo runs three lanes concurrently over one read-only input:
 make                                   # builds fbs_gyro/_lib/libgyrorank.so and libprymgyrosort.so
 python3 -m pytest -q tests             # all tests
 python3 experiments/run.py             # writes results/ (about 1 min on 8 CPUs)
-python3 scripts/check_layer_swap_theorem.py   # brute-force min-swap check, n <= 8
+python3 scripts/check_layer_swap_theorem.py   # finite check of the proved min-swap count, n <= 8
 python3 scripts/front_first.py --input data.csv --psi 0.9 --out order.csv   # front-first machine
 ```
 
@@ -154,9 +154,29 @@ Single run per cell. The lanes run concurrently. See `results/SUMMARY.md` for Δ
 
 ## Min-swap line and the two targets
 
-**Min-swap (empirical, not proved):** from rs, the minimum number of adjacent swaps to put every rank-1 row ahead of every other row equals `#{i before j in rs : layer(i) > 1, layer(j) = 1}` (and to sort by layer equals the count of pairs out of layer order), matching BFS on 1400/1400 instances for n ≤ 8 (`scripts/check_layer_swap_theorem.py`, `results/layer_swap_check.txt`).
+**Min-swap (proved for these layered targets).** Start at rs: all rows, descending score, ties by ascending row id. Moves are adjacent swaps of that full order. Layers are the PrymGyroSort labels from `scripts/check_layer_swap_theorem.py` (the O(n²) oracle checks the same labels). The two target sets are:
 
-FBS's K\* counts swaps to the CPP threshold on one attribute; the min-swap count above counts swaps to layer order. They are different targets, which is why the priority rule and divergence rules above exist.
+- **T_front.** Every layer-1 row comes before every other row.
+- **T_layers.** The layer sequence is non-decreasing. These are the linear extensions of the weak order "smaller layer first."
+
+Let V_front be the pairs that rs places with a layer > 1 before a layer-1 row, and let V_layers be the pairs that rs places with layer(i) > layer(j). The minimum number of adjacent swaps from rs into T_front equals |V_front|. The minimum into T_layers equals |V_layers|. A stable sort attains each count: layer 1 first, rs order kept inside each tier, for T_front; ascending layer, rs order kept inside a layer, for T_layers. BFS matches both counts on 1,400/1,400 instances (seed 2026, n = 2 to 8, 200 per n; `results/layer_swap_check.txt`). That run checks the proof below. It is not the proof. [`docs/MAPPING.md`](docs/MAPPING.md) records the same argument, edited in place from the earlier sketch.
+
+**Proof.** One adjacent swap reverses exactly one pair. The minimum number of adjacent swaps from rs to one particular ranking r equals the number of pairs the two orders rank differently (Kendall τ, the inversion distance). At least that many, because each swap repairs only one disagreement. At most that many: while the orders differ, some adjacent pair is a disagreement — if every adjacent pair agreed with r, the whole ranking would — and swapping it removes exactly that disagreement. Repeating reaches r after that many swaps.
+
+Every ranking in T_layers puts the smaller layer first, so it disagrees with rs on every pair in V_layers, and the distance is at least |V_layers|. The same holds for T_front and V_front, reading the tiers as "layer 1" and "layer greater than 1."
+
+For the matching upper bound, sort rs stably by ascending layer. The result lies in T_layers. A pair changes order only when the earlier row has a strictly higher layer, so the disagreements are exactly V_layers, and the distance equals |V_layers|. For T_front, the stable two-tier sort (layer 1, then everything else) lies in T_front and disagrees on exactly V_front. Either stable order is the unique closest ranking in its target: any other member disagrees on V and on at least one within-tier pair, which the stable order keeps as in rs.
+
+**Why the count needs tiers.** The lower bound is only "at least |V|." Equality needs some target ranking whose disagreements with rs are V and nothing else. Ranked tiers give that ranking: the stable sort. A general poset need not. Counterexample: the only relation is a before b, c is unrelated, and the start is (b, c, a). One relation is violated. One adjacent swap reaches (c, b, a) or (b, a, c), and both still have b before a. The nearest linear extensions are (c, a, b) and (a, b, c), at distance 2. `tests/test_layer_swap_scope.py` records this. Geodesic convexity does not fill the gap. Studený and Kratochvíl, arXiv:2511.11785v5, Theorem 9, show that the linear extensions of posets are exactly the geodetically convex sets in the permutohedral graph. That constrains shortest paths between extensions. It does not make the distance from an outside ranking equal the number of violated relations.
+
+**Scope.**
+
+- **K\* is FBS's count, and this proof leaves it there.** In this repo K\* means ⌈(Δ0 − Δ\*)/2⌉ on the non-front rows (divergence rule 5; FBS Proposition 1). It counts swaps that bring the protected attribute x, on that segment, to the CPP threshold. |V_front| and |V_layers| count layer-order disagreements with rs. They are different numbers. Nothing above proves K\*, and nothing above equates K\* with either count.
+- **The setup is the check script.** Start rs as above, targets T_front and T_layers, adjacent swaps of the full order, layers used only as tiers. The algebra does not use the Fenwick sweep that produced the labels. The claim on record is this instance.
+- **The front-first machine uses only the T_front half, and only before FBS.** `fbs_gyro/machine.py` does not walk from rs by swaps. It splits rs into the stable T_front order: layer-1 rows in rs order, then the other rows in rs order (rules 2 and 3). That order is the closest ranking in T_front, at distance |V_front| from rs. FBS then reorders only the non-front block, starting from rs on those rows, toward the CPP threshold. The sealed front stays first, so the output stays in T_front. Swaps inside the non-front block add disagreements with rs that |V_front| does not count, so the output is not in general a closest member of T_front. That block's swap count is K\* as divergence rule 5 defines it; the argument here does not re-derive it. Layers 2 and higher do not set the non-front order (rule 3), so the output fails to lie in T_layers whenever those layers are out of order, and |V_layers| is not a count of swaps the machine runs.
+- **The three-lane runner is outside the statement.** `fbs_gyro/pipeline.py` starts FBS from rs on every row and aims at the CPP threshold. Its dominance lanes attach labels. Neither lane measures distance to T_front or T_layers.
+
+K\* and the min-swap count are different targets. That is why the priority rule and the divergence rules above exist.
 
 ## Protocol, frozen policy and baseline
 

@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Brute-force check of the candidate (unproved) layer-swap statement, n <= 8.
+"""Finite check of the layered min-swap theorem, n <= 8.
+
+The statement is proved in the README ("Min-swap line and the two targets")
+and recorded against the old sketch in docs/MAPPING.md. This script checks
+the proved counts. It does not prove them.
 
 Setting: reference ranking rs = rows by descending score (ties by row id);
 layers l(i) from the vendored PrymGyroSort `execute_gyro_rank` (cross-checked
 against the independent O(n^2) oracle). Moves are adjacent swaps.
 
-  Candidate (layers): min #swaps from rs to any ranking whose layer sequence is
+  T_layers: min #swaps from rs to any ranking whose layer sequence is
     non-decreasing = #{pairs i before j in rs : l(i) > l(j)}; a stable sort of rs
     by layer attains it.
-  Candidate (front):  min #swaps from rs to any ranking with every rank-1 row ahead
+  T_front:  min #swaps from rs to any ranking with every rank-1 row ahead
     of every other row = #{pairs i before j in rs : l(i) > 1 and l(j) = 1}; a stable
     partition attains it.
-
-A finite exhaustive check is evidence, not a proof.
 """
 from __future__ import annotations
 
