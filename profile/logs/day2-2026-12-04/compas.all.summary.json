@@ -1,0 +1,116 @@
+{
+ "case": "compas.all",
+ "n": 7214,
+ "swaps": 2391763,
+ "k_star": 2391763,
+ "delta0": 7385255,
+ "delta_star": 2601729,
+ "distinct_attr": 65,
+ "distinct_score": 10,
+ "reference_wall_s": 2.6149,
+ "reference_ns_per_swap": 1093.3,
+ "instrumented_loop_wall_s": 4.703,
+ "instrumented_loop_cpu_s": 4.701,
+ "output_sha256_reference": "d44ef5690893204e6cfaacc8d6e7773daf23f2baa47e1586351dccbf51f555ed",
+ "output_sha256_instrumented": "d44ef5690893204e6cfaacc8d6e7773daf23f2baa47e1586351dccbf51f555ed",
+ "hash_match": true,
+ "loadavg1_at_start": 1.9912109375,
+ "steal_s_during": 0.02,
+ "block_cpu_ns_per_swap_first_third": 1985.7,
+ "block_cpu_ns_per_swap_last_third": 1948.1,
+ "block_wall_ns_per_swap_median": 1948.6,
+ "block_wall_ns_per_swap_max": 2729.8,
+ "cprofile": {
+  "fair_bubble_sort": {
+   "ncalls": 1,
+   "tottime_s": 3.349
+  },
+  "count_discordant_mergesort": {
+   "ncalls": 1,
+   "tottime_s": 0.01
+  },
+  "<lambda>": {
+   "ncalls": 7214,
+   "tottime_s": 0.001
+  },
+  "concordance_counts": {
+   "ncalls": 1,
+   "tottime_s": 0.0
+  },
+  "remove": {
+   "ncalls": 2391763,
+   "tottime_s": 0.351
+  },
+  "insert": {
+   "ncalls": 2395594,
+   "tottime_s": 0.273
+  },
+  "<genexpr>": {
+   "ncalls": 66,
+   "tottime_s": 0.0
+  },
+  "_sign": {
+   "ncalls": 4790729,
+   "tottime_s": 0.511
+  }
+ },
+ "profile": {
+  "sample_every": 1000,
+  "block": 10000,
+  "n_samples": 2392,
+  "n_blocks": 239,
+  "scan_steps_total": 2391763,
+  "max_len_L": 4151,
+  "setup_ns": 12518247,
+  "loop_wall_ns": 4702998061,
+  "loop_cpu_ns": 4700971877,
+  "tied_neighbour_recomputes": 419138,
+  "hist_dt_log2": {
+   "11": 1798227,
+   "12": 584982,
+   "13": 6883,
+   "14": 1442,
+   "15": 198,
+   "16": 20,
+   "17": 5,
+   "18": 2,
+   "20": 2,
+   "23": 2
+  },
+  "hist_len_L_log2": {
+   "12": 1849222,
+   "13": 542541
+  },
+  "hist_jump_log2": {
+   "0": 1,
+   "1": 643557,
+   "2": 1717578,
+   "3": 23081,
+   "4": 5620,
+   "5": 1169,
+   "6": 160,
+   "13": 597
+  },
+  "hist_fifo_age_log2": {
+   "0": 1,
+   "1": 1,
+   "2": 2,
+   "3": 4,
+   "4": 8,
+   "5": 16,
+   "6": 32,
+   "7": 64,
+   "8": 128,
+   "9": 256,
+   "10": 512,
+   "11": 1024,
+   "12": 1847174,
+   "13": 542541
+  },
+  "hist_list_ops": {
+   "0/1": 484135,
+   "1/1": 1423184,
+   "2/1": 484444
+  }
+ }
+}
