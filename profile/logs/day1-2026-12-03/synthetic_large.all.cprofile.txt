@@ -1,0 +1,20 @@
+         50044374 function calls in 22.344 seconds
+
+   Ordered by: internal time
+   List reduced from 46 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1   16.007   16.007   22.344   22.344 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:97(fair_bubble_sort)
+ 20005440    2.395    0.000    2.395    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:25(_sign)
+  9997793    1.709    0.000    1.709    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:142(remove)
+ 10003251    1.243    0.000    1.243    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:131(insert)
+  9997796    0.961    0.000    0.961    0.000 {built-in method builtins.abs}
+        1    0.017    0.017    0.018    0.018 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:29(count_discordant_mergesort)
+        1    0.007    0.007    0.008    0.008 {built-in method builtins.sorted}
+    10000    0.002    0.000    0.002    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:105(<lambda>)
+    20010    0.001    0.000    0.001    0.000 {built-in method builtins.min}
+        1    0.001    0.001    0.002    0.002 {built-in method builtins.sum}
+    10001    0.001    0.000    0.001    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:64(<genexpr>)
+        1    0.001    0.001    0.001    0.001 {built-in method _collections._count_elements}
+
+
