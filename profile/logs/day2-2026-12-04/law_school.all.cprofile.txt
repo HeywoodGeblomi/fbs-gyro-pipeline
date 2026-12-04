@@ -1,0 +1,20 @@
+         20454811 function calls in 8.331 seconds
+
+   Ordered by: internal time
+   List reduced from 46 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    5.947    5.947    8.331    8.331 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:97(fair_bubble_sort)
+  8166475    0.872    0.000    0.872    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:25(_sign)
+  4073897    0.640    0.000    0.640    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:142(remove)
+  4084335    0.476    0.000    0.476    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:131(insert)
+  4073900    0.354    0.000    0.354    0.000 {built-in method builtins.abs}
+        1    0.029    0.029    0.032    0.032 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:29(count_discordant_mergesort)
+        1    0.007    0.007    0.009    0.009 {built-in method builtins.sorted}
+    37402    0.003    0.000    0.003    0.000 {built-in method builtins.min}
+    18692    0.003    0.000    0.003    0.000 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:105(<lambda>)
+        1    0.001    0.001    0.001    0.001 {built-in method _collections._count_elements}
+        3    0.000    0.000    0.000    0.000 /usr/lib/python3.13/fractions.py:203(__new__)
+        1    0.000    0.000    0.033    0.033 /workspace/lucas/fbs_p1/fbs_gyro/fbs.py:67(concordance_counts)
+
+
