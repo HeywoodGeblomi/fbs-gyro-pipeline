@@ -99,11 +99,11 @@ Reproduce the full unified diff with `diff -u vendor/gyrorank/gyro_rank.hpp vend
   - G is therefore wrong for same-x / different-y pairs (both get rank 1). Confirmed by compiling both headers. That means GyroRank main carries the bug that PrymGyroSort's RANK_VERIFICATION.md lists as fixed ("Bugs found and fixed" #2).
 - **Lineage:** P is a vendored older v0.2 (@18b89bd) with the controller. G main later deleted the controller (d6bbe77). Neither header contains χ, Prym, a sealed front, or an identity hash.
 
-## The key gap: minimum-swap optimality
+## Minimum-swap optimality
 
 **FBS has:** Observation 1 + Lemma 1 + Lemma 3 + Proposition 1 ⇒ Theorem 1. Each adjacent swap moves Δ by exactly 2. K* = ⌈(Δ0 − Δ*)/2⌉ swaps are necessary for any swap algorithm and sufficient for FBS. So FBS is Kemeny-optimal (unweighted).
 
-**PrymGyroSort/GyroRank have:** nothing equivalent. Worse, the question isn't even posed. The headers have no reference ranking r_s, no move or swap model, no distance, and no constraint. They compute a static labelling (layer per point). "The minimum-swap path to the undominated front" is not defined anywhere in the code or docs. The README says "Not a sort".
+**PrymGyroSort/GyroRank have:** nothing equivalent in the headers. The headers have no reference ranking, no move, and no distance. They compute a static layer label. Upstream, a minimum-swap path to the front is not defined (the PrymGyroSort README says "Not a sort"). This repo defines that path for layered targets; the lemma below is the one the old sketch asked for, now proved for the check script's setup.
 
 Every relevant claim, classified:
 
@@ -119,15 +119,23 @@ Every relevant claim, classified:
 | "Exact O(N log N) 2-objective ranking via FenwickMax + FenwickSum." | G header l.8 | **Assertion** |
 | "Isolation + proof ... a SHA-256 of the rank vector so a re-run of Fenwick yields the same bits" | PrymGyroSort NON_CLAIMS.md l.5 | **Assertion / reproducibility check.** "Proof" here means a bit-identical rerun, not a mathematical proof. |
 
-**Verdict.** No proved theorem. Nothing proves, or even tests, minimum swaps or moves to the front. All that exists is empirical layer-correctness testing against a brute-force oracle on 11 small cases. **MISS.**
+**Verdict.** The headers still have no swap theorem. Layer correctness against the 11-case oracle stays an empirical test, and neither header computes a distance. The layered min-swap lemma below is a separate statement, proved for the check script's setup. The write-up in the README ("Min-swap line and the two targets") is the same argument; this section is that sketch, corrected and closed, not a second proof. It does not prove K*.
 
-**What would close it** (this would be a new, much easier theorem than FBS's, because there is no fairness trade-off):
-1. **Define the move model.** Fix a reference ranking r_s (for example, by objective 0 or input order). Moves are adjacent transpositions. The target set is T_front = {rankings where every front item precedes every non-front item}, or for full layers T_layers = {linear extensions of the layer weak order}.
-2. **State and prove the lemma.** min over r ∈ T of |Inv(r_s, r)| equals the number of pairs (i before j in r_s) with layer(i) > layer(j). The stable sort of r_s by layer attains it. Each such pair must be inverted (the lower bound, via FBS Lemma 1 / Kendall distance), and a stable partition inverts exactly those (the upper bound). This is the analogue of Prop. 1 + Thm 1, and the counterpart of FBS's ±1-inversion-per-swap step (Obs. 1).
-3. **Compute it.** K*_layers = Σ over items of #(earlier items in r_s with a larger layer), with one FenwickSum pass over the existing `ranks_out`. This needs a new function. It doesn't exist today.
-4. **Verify it.** Add a brute-force BFS-over-permutations oracle for n ≤ 8 to `verify_rank_rigor.py` checking that the stable sort's swap count equals the minimum. Optionally, a Lean proof of the lemma, using the allowlisted-axioms check from sorry-detect-v0.
+**Lemma (proved; this replaces the open sketch).** The move model is `scripts/check_layer_swap_theorem.py`. The reference ranking r_s is every row by descending score, ties by ascending row id. Moves are adjacent transpositions of that full order. Layers are the PrymGyroSort labels, cross-checked against the O(n²) oracle. T_front is the rankings in which every layer-1 row precedes every other row. T_layers is the rankings whose layer sequence is non-decreasing: the linear extensions of the layer weak order.
 
-Without step 1, any claim that the front is "the minimum-swap path" is unfalsifiable. Right now no such claim exists in the files read, so nothing is overclaimed. The FBS-style guarantee is simply absent.
+The minimum of |Inv(r_s, r)| over r in T_layers equals the number of pairs i before j in r_s with layer(i) > layer(j). Call that set V_layers. The minimum over T_front equals the number of pairs i before j in r_s with layer(i) > 1 and layer(j) = 1. Call that set V_front. The old sketch stated only the V_layers count and then said a stable partition meets it; the partition is the T_front case, and its count is |V_front|.
+
+**Proof.** An adjacent swap reverses one pair. Between two fixed orders, the minimum number of adjacent swaps equals the number of pairs they order differently: each swap repairs only one disagreement, and whenever the orders differ some adjacent pair is a disagreement, so swapping those pairs reaches the target order in exactly that many moves. This is Kendall τ distance (the same identity FBS calls Lemma 1). It is used here only as a count of pairwise disagreements. Every ranking in T_layers disagrees with r_s on all of V_layers, so the distance is at least |V_layers|. Likewise for T_front and V_front. A stable sort of r_s by ascending layer lies in T_layers and, because it keeps r_s inside a layer, disagrees on exactly V_layers. The stable partition "layer 1, then the rest, each block in r_s order" lies in T_front and disagrees on exactly V_front. Each therefore meets its lower bound, and each is the unique closest ranking in its target.
+
+The tiers are the reason the disagreements of that one ranking are exactly the forced reversals. For a general poset the adjacent-swap distance to the linear extensions can exceed the number of violated relations. With only a before b, and c unrelated, the start (b, c, a) violates one relation and has distance 2 (`tests/test_layer_swap_scope.py`). Studený and Kratochvíl, arXiv:2511.11785v5, Theorem 9, characterize linear-extension sets as the geodetically convex sets of the permutohedral graph. Convexity constrains paths between extensions. It does not give this pair-count formula.
+
+**Scope the sketch did not state.**
+
+- K* in this repo is FBS's swap count, ⌈(Δ0 − Δ*)/2⌉, on the non-front rows. |V_front| and |V_layers| are layer-order counts from r_s. This lemma is not a proof of K*, and it is not Proposition 1 or Theorem 1. Those stay the paper's statements about the CPP target. The ±1 pair flip here is the inversion-distance step, not Observation 1's ±2 change in Δ.
+- The front-first machine (`fbs_gyro/machine.py`) builds the stable T_front partition of r_s, then FBS reorders only the non-front rows. The pre-FBS order is the closest member of T_front. The output stays in T_front, because the front block stays first, and it is not in general still closest: the non-front swaps add disagreements |V_front| does not count. Layers above 1 do not order that block, so the output is not in general in T_layers. The three-lane runner (`fbs_gyro/pipeline.py`) never targets either set. The README spells out the same carry-over.
+- No header function computes the count. A FenwickSum pass over `ranks_out` is still absent, and this change does not add one. The BFS in `scripts/check_layer_swap_theorem.py` (1,400/1,400, seed 2026, n = 2..8, `results/layer_swap_check.txt`) checks the lemma. There is no Lean proof.
+
+The move model the old step 1 asked for is this setup, and the lemma is proved for it. The headers still make no minimum-swap claim.
 
 ## Provenance
-This is the read-only analysis written before this repo was built. It refers to the upstream files at the pinned commits. Line numbers match the byte-for-byte copies in `vendor/`. The local check that Σ `dom_out` equals the concordant-pair count, and the equal-x tie check, are repeated as tests in `tests/test_gyro.py`.
+This is the read-only analysis written before this repo was built. It refers to the upstream files at the pinned commits. Line numbers match the byte-for-byte copies in `vendor/`. The local check that Σ `dom_out` equals the concordant-pair count, and the equal-x tie check, are repeated as tests in `tests/test_gyro.py`. The minimum-swap section above was updated on 2026-12-04: the layered lemma is proved for the check script's setup, with the scope limits stated there. The header mapping above the minimum-swap section is unchanged.
