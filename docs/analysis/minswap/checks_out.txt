@@ -1,0 +1,37 @@
+
+== 1. item-level BFS, real dominance layers ==
+n=2 trials=300 targetA_ok=300 targetB_ok=300 stable_attains=300
+n=3 trials=300 targetA_ok=300 targetB_ok=300 stable_attains=300
+n=4 trials=300 targetA_ok=300 targetB_ok=300 stable_attains=300
+n=5 trials=300 targetA_ok=300 targetB_ok=300 stable_attains=300
+n=6 trials=300 targetA_ok=300 targetB_ok=300 stable_attains=300
+n=7 trials=300 targetA_ok=300 targetB_ok=300 stable_attains=300
+n=8 trials=200 targetA_ok=200 targetB_ok=200 stable_attains=200
+n=9 trials=40 targetA_ok=40 targetB_ok=40 stable_attains=40
+
+== 2. word-level BFS, real dominance layers, n=10..12 ==
+n=10 trials=60 targetA_ok=60 targetB_ok=60 max_dist=29
+n=11 trials=30 targetA_ok=30 targetB_ok=30 max_dist=42
+n=12 trials=12 targetA_ok=12 targetB_ok=12 max_dist=44
+
+== 3. exhaustive word-level: every label word over {1..n} up to relabel, n<=7 (C exhaustive covers n<=10 at item level) ==
+n=1 words=1 targetA_ok=1 targetB_ok=1
+n=2 words=3 targetA_ok=3 targetB_ok=3
+n=3 words=13 targetA_ok=13 targetB_ok=13
+n=4 words=75 targetA_ok=75 targetB_ok=75
+n=5 words=541 targetA_ok=541 targetB_ok=541
+n=6 words=4683 targetA_ok=4683 targetB_ok=4683
+n=7 words=47293 targetA_ok=47293 targetB_ok=47293
+
+== 4. counting cross-check ==
+cases=2415 disagreements=0
+n=100000, 50 labels: fenwick=2446178304 mergesort=2446178304
+
+== 5. alternative readings (expected to FAIL; these are counterexamples to misreadings) ==
+5a weak count on labels (1, 1): weak_pairs=1, BFS min to non-decreasing=0
+5b rs=[1, 0] both layer 1: count=0, swaps to fixed target [0, 1] = 1
+5c labels (3, 2, 1): full-layer count=3, front count=2, BFS front min=2
+5d P=[(0.0, 1.0), (1.0, 0.0), (2.0, 2.0)] score=[0.1, 0.2, 0.9] layers=[1, 1, 2] rs=[2, 1, 0]: layer count=2, FBS K*(attr=x, psi=0)=0
+5d P=[(0.0, 1.0), (1.0, 0.0), (2.0, 2.0)] score=[0.1, 0.2, 0.9] layers=[1, 1, 2] rs=[2, 1, 0]: layer count=2, FBS K*(attr=x, psi=0.5)=1
+5d P=[(0.0, 1.0), (1.0, 0.0), (2.0, 2.0)] score=[0.1, 0.2, 0.9] layers=[1, 1, 2] rs=[2, 1, 0]: layer count=2, FBS K*(attr=x, psi=1)=1
+5d random n=2..29, psi=0.9: layer count == FBS K* on 92/2000
