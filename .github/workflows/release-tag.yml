@@ -1,0 +1,49 @@
+# Manual, one-shot: creates an ANNOTATED tag at a commit on main and a GitHub release for it.
+# Never moves or deletes an existing tag (fails if the tag exists). Needed because the
+# connector used to push this repo has no tag-creation call (same reason as tag-policy.yml).
+name: release-tag
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "tag name, e.g. v1.0-locktax"
+        required: true
+      sha:
+        description: "full commit SHA to tag (must be an ancestor of main)"
+        required: true
+      message:
+        description: "one-line annotation / release title"
+        required: true
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create annotated tag and release
+        env:
+          TAG: ${{ inputs.tag }}
+          SHA: ${{ inputs.sha }}
+          MSG: ${{ inputs.message }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "tag $TAG already exists; refusing to touch it"; exit 1
+          fi
+          git cat-file -e "$SHA^{commit}"
+          git merge-base --is-ancestor "$SHA" origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$SHA" -m "$MSG"
+          git push origin "refs/tags/$TAG"
+          if [ -d release ]; then tar czf "/tmp/release-bundle-$TAG.tar.gz" release; fi
+          NOTES=/dev/null; [ -f release/MANIFEST.md ] && NOTES=release/MANIFEST.md
+          if ls /tmp/release-bundle-*.tar.gz >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$MSG" --notes-file "$NOTES" "/tmp/release-bundle-$TAG.tar.gz"
+          else
+            gh release create "$TAG" --verify-tag --title "$MSG" --notes "$MSG"
+          fi
