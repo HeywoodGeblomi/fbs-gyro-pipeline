@@ -1,15 +1,15 @@
 # Lock-repair tax: results
 
-(case, order) pairs: 7000 = 1400 cases x 5 orders
+(case, order) pairs: 8400 = 1400 cases x 6 orders
 
 ## Checks (violations / pairs)
 
-- dp_eq_brute: 0 / 7000
-- fenwick_eq_brute: 0 / 7000
-- identity: 0 / 7000
-- sandwich_lo: 0 / 7000
-- sandwich_hi: 0 / 7000
-- criterion: 0 / 7000
+- dp_eq_brute: 0 / 8400
+- fenwick_eq_brute: 0 / 8400
+- identity: 0 / 8400
+- sandwich_lo: 0 / 8400
+- sandwich_hi: 0 / 8400
+- criterion: 0 / 8400
 
 Abstract check, every labelled poset and every sigma:
 
@@ -70,6 +70,21 @@ Mean values; `tax>0` = share with d(sigma,L(P)) > BrokenLocks; `bury-only` = sha
 Δtax histogram (all n): 0: 1216, 1: 146, 2: 34, 3: 3, 4: 1
 
 ### gyro_sort
+
+| n | cases | BrokenLocks | BuryingInv | d(σ,L(P)) | d(σ,Layer(P)) | Δtax | tax>0 | max tax | locks broken | bury-only |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| 3 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| 4 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| 5 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| 6 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| 7 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| 8 | 200 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+| all | 1400 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.0% | 0 | 0.0% | 0.0% |
+
+Δtax histogram (all n): 0: 1400
+
+### gyro_sort_legacy
 
 | n | cases | BrokenLocks | BuryingInv | d(σ,L(P)) | d(σ,Layer(P)) | Δtax | tax>0 | max tax | locks broken | bury-only |
 |---|---|---|---|---|---|---|---|---|---|---|

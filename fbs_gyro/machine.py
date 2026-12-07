@@ -26,8 +26,10 @@ Divergence rules (all enforced by this module, see README):
   R8 fairness inside the front is not enforced; CPP is guaranteed only on the
                   non-front segment. phi of the front and of the full output are
                   reported as information.
-  R9 the GyroRank lane is excluded: it is the repo's intentional broken
-                  control (equal-x bug) and never feeds this machine.
+  R9 the GyroRank lanes are excluded and never feed this machine. The vendored
+                  GyroRank header was the repo's intentional broken control
+                  (equal-x bug); it is kept as lane "gyrorank_legacy". Lane
+                  "gyrorank" is now tie-fixed (patched/gyrorank) but still unused here.
 """
 from __future__ import annotations
 

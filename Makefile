@@ -7,7 +7,18 @@ LIBDIR := fbs_gyro/_lib
 FAST_SRC := $(wildcard fbs_gyro/fast/csrc/*.cpp)
 FAST_LIBS := $(patsubst fbs_gyro/fast/csrc/%.cpp,$(LIBDIR)/lib%.so,$(FAST_SRC))
 
-all: $(LIBDIR)/libgyrorank.so $(LIBDIR)/libprymgyrosort.so $(FAST_LIBS)
+all: $(LIBDIR)/libgyrorank.so $(LIBDIR)/libgyrorank_legacy.so $(LIBDIR)/libprymgyrosort.so $(FAST_LIBS)
+
+# GyroRank lane = vendored header + local tie-fix patch; legacy lane = vendored header as-is.
+$(LIBDIR)/libgyrorank.so: shim/shim_gyrorank.cpp patched/gyrorank/gyro_rank.hpp
+	@mkdir -p $(LIBDIR)
+	$(CXX) $(CXXFLAGS) -shared -Wl,--exclude-libs,ALL $< -o $@ \
+	  -Wl,--version-script=shim/exports.map
+
+$(LIBDIR)/libgyrorank_legacy.so: shim/shim_gyrorank_legacy.cpp vendor/gyrorank/gyro_rank.hpp
+	@mkdir -p $(LIBDIR)
+	$(CXX) $(CXXFLAGS) -shared -Wl,--exclude-libs,ALL $< -o $@ \
+	  -Wl,--version-script=shim/exports.map
 
 $(LIBDIR)/lib%.so: shim/shim_%.cpp vendor/%/gyro_rank.hpp
 	@mkdir -p $(LIBDIR)

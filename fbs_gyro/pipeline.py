@@ -5,7 +5,10 @@ Input: float64 array of shape (n, 3) with columns (x, y, score), writeable=False
     protected attribute a = column 0 (x). Output: final position of every row.
   * GyroRank lane and PrymGyroSort lane (threads; ctypes drops the GIL): each makes
     its own contiguous copy of columns (0, 1) and calls `execute_gyro_rank` from its
-    own vendored header. Output: ranks_out (dominance layer) and dom_out.
+    own header. Output: ranks_out (dominance layer) and dom_out. The GyroRank lane
+    uses the tie-fixed header by default (patched/gyrorank); pass
+    gyrorank_lane="gyrorank_legacy" to run the unpatched vendored header (equal-x bug)
+    as the old broken control.
 Lanes share no mutable state. Results are merged only at the end, keyed by row id.
 """
 from __future__ import annotations
@@ -64,13 +67,13 @@ class PipelineResult:
     input_sha256_after: str
 
 
-def run_pipeline(data: np.ndarray, psi) -> PipelineResult:
+def run_pipeline(data: np.ndarray, psi, gyrorank_lane: str = "gyrorank") -> PipelineResult:
     if data.flags.writeable:
         raise ValueError("pipeline input must be read-only (flags.writeable = False)")
     before = array_sha256(data)
     with ProcessPoolExecutor(max_workers=1) as pp, ThreadPoolExecutor(max_workers=2) as tp:
         f_fbs = pp.submit(fbs_lane, data, psi)
-        f_gr = tp.submit(gyro_lane, "gyrorank", data)
+        f_gr = tp.submit(gyro_lane, gyrorank_lane, data)
         f_pr = tp.submit(gyro_lane, "prymgyrosort", data)
         gr, pr, fb = f_gr.result(), f_pr.result(), f_fbs.result()
     after = array_sha256(data)

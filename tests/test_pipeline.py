@@ -23,6 +23,15 @@ def test_pipeline_end_to_end():
     assert (res.merged["gyrorank_rank"][dis] != res.merged["prym_rank"][dis]).all()
 
 
+def test_pipeline_ties_heavy_lanes_agree_after_tie_fix_and_legacy_still_disagrees():
+    data = make_dataset("ties_heavy", 400, seed=11)
+    data.flags.writeable = False
+    assert len(run_pipeline(data, "0.9").disagreements) == 0
+    legacy = run_pipeline(data, "0.9", gyrorank_lane="gyrorank_legacy")
+    assert len(legacy.disagreements) > 0
+    assert legacy.gyrorank["lane"] == "gyrorank_legacy"
+
+
 def test_pipeline_rejects_writeable_input():
     data = np.zeros((5, 3))
     with pytest.raises(ValueError):

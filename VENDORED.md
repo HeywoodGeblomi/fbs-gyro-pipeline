@@ -10,6 +10,24 @@ reformatted. The git blob SHAs below match the upstream trees.
 
 Check with `git hash-object vendor/*/gyro_rank.hpp` or `sha256sum vendor/*/gyro_rank.hpp`.
 
+## Local patch (GyroRank lane, 2026-12-07)
+
+`vendor/gyrorank/gyro_rank.hpp` is still byte-for-byte upstream (check the hashes above).
+The equal-x tie fix lives in a separate copy, `patched/gyrorank/gyro_rank.hpp`, which is
+the vendored header with `patched/gyrorank/equal-xy-batch.patch` applied. The patch makes
+`exact_rank_2d_fenwick` batch identical (x, y) instead of equal x, exactly as PrymGyroSort
+@ `31e5f49` does. Lanes:
+
+| lane | library | header |
+|---|---|---|
+| `gyrorank` | `libgyrorank.so` (`shim/shim_gyrorank.cpp`) | `patched/gyrorank/gyro_rank.hpp` (tie-fixed) |
+| `gyrorank_legacy` | `libgyrorank_legacy.so` (`shim/shim_gyrorank_legacy.cpp`) | `vendor/gyrorank/gyro_rank.hpp` (unpatched; equal-x bug) |
+| `prymgyrosort` | `libprymgyrosort.so` | `vendor/prymgyrosort/gyro_rank.hpp` |
+
+The unpatched header used to be the repo's **intentional broken control**. It is kept as
+`gyrorank_legacy` so that control remains available (`run_pipeline(..., gyrorank_lane="gyrorank_legacy")`).
+Check: `diff -u vendor/gyrorank/gyro_rank.hpp patched/gyrorank/gyro_rank.hpp` reproduces the patch.
+
 ## Notes
 - **Extension:** the files are `.hpp`, not `.h`.
 - **No `gyro_rank.cpp`:** neither repo has one at these commits, and both headers are header-only. No `.cpp` was vendored. PrymGyroSort's `cpp/rank_driver.cpp` is a CLI driver that the header does not need.
