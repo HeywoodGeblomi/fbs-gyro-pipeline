@@ -137,3 +137,50 @@ def has_sandwich(sigma: Sequence[int], X) -> bool:
                     if not comp(sigma[j], sigma[i]) and not comp(sigma[j], sigma[k]):
                         return True
     return False
+
+
+# --- C++ fast path (fbs_gyro/fast/csrc/fbs_layer_gate.cpp); same results ---------------
+
+_CLIB = None
+
+
+def _clib():
+    global _CLIB
+    if _CLIB is None:
+        import ctypes
+        from pathlib import Path
+        path = Path(__file__).resolve().parent / "_lib" / "libfbs_layer_gate.so"
+        if not path.exists():
+            raise FileNotFoundError(f"{path} missing; run `make` first")
+        lib = ctypes.CDLL(str(path))
+        lib.fbs_gate_layer.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint64, ctypes.c_void_p]
+        lib.fbs_gate_layer.restype = None
+        lib.fbs_layer_distance.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint64]
+        lib.fbs_layer_distance.restype = ctypes.c_uint64
+        _CLIB = lib
+    return _CLIB
+
+
+def _arrays(sigma, layer):
+    s = np.ascontiguousarray(sigma, dtype=np.int64)
+    lay = np.ascontiguousarray(layer, dtype=np.int32)
+    if s.ndim != 1 or lay.ndim != 1 or len(s) != len(lay):
+        raise ValueError("sigma and layer must be 1-D of equal length")
+    if len(lay) and lay.min() < 1:
+        raise ValueError("layers must be >= 1")
+    return s, lay
+
+
+def gate_layer_fast(sigma, layer) -> np.ndarray:
+    """gate_layer in C++: stable counting sort by layer, O(n + L). Returns int64 array."""
+    s, lay = _arrays(sigma, layer)
+    out = np.empty(len(s), dtype=np.int64)
+    if len(s):
+        _clib().fbs_gate_layer(s.ctypes.data, lay.ctypes.data, len(s), out.ctypes.data)
+    return out
+
+
+def layer_distance_fast(sigma, layer) -> int:
+    """layer_distance in C++: Fenwick tree over layer values, O(n log L)."""
+    s, lay = _arrays(sigma, layer)
+    return int(_clib().fbs_layer_distance(s.ctypes.data, lay.ctypes.data, len(s))) if len(s) else 0
