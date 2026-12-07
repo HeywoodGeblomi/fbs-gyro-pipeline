@@ -3,7 +3,7 @@
 // https://github.com/HeywoodGeblomi/PrymGyroSort @ 31e5f49), used unchanged. FenwickSum only
 // exposes add() and prefix_sum(), so the leftmost eligible position is found by binary search
 // over prefix_sum: O(log^2 n) per pick instead of O(log n).
-// License: the vendored header keeps its upstream AGPLv3/commercial terms (see VENDORED.md);
+// License: the vendored header is MIT (see NOTICE);
 // this compiled library includes it, exactly like shim/shim_prymgyrosort.cpp does.
 #include <cstdint>
 #include <vector>
