@@ -1,5 +1,39 @@
 # fbs-gyro-pipeline
 
+This repository asks which rows lie on the undominated front of two lower-is-better objectives, then how the remaining rows should be ordered so that their segment meets a Fair Bubble Sort fairness threshold on a protected attribute (an independent reimplementation of arXiv:2611.22352, pipelined with GyroRank / PrymGyroSort lanes).
+
+### Quickstart
+
+```bash
+make
+python3 -m pytest -q tests
+python3 experiments/run.py
+python3 scripts/check_layer_swap_theorem.py
+python3 scripts/front_first.py --input data.csv --psi 0.9 --out order.csv
+```
+
+### Reproducible check
+
+| Check | Command | Expected | Recorded (date, host, commit) |
+| --- | --- | --- | --- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+Requirements stated in this README: g++ (C++17), Python ≥ 3.9, numpy, pytest. Nothing touches the network at build time or run time. `results/` comes from `experiments/run.py`; `scripts/check_layer_swap_theorem.py` is a finite check of a proved min-swap count (`n <= 8`). Fill this table from a fresh run.
+
+### Non-claims
+
+The scope language already in this README, kept as is:
+
+> **Phase 5 is not bubble sort.** The engine `fbs_gyro/fast/eng_p5_permutation.py` builds an optimal order directly and applies it as one rearrangement. That order is not produced by adjacent swaps and is not the frozen FBS order. Its Kendall distance to rs equals K\* and it meets Δ\* (Theorem A). See `fbs_gyro/fast/README_phase5.md`. The frozen `fbs_gyro/fbs.py` and the front-first machine do not call it.
+
+> **The dominance front is primary.** The machine (`fbs_gyro/machine.py`, CLI `scripts/front_first.py`) ranks rows with PrymGyroSort `exact_rank_2d_fenwick`, seals the rank-1 front and places it first. FBS (the frozen `fbs_gyro/fbs.py`, imported read-only) then orders only the non-front rows for fairness. FBS never moves, reorders or sees a front row.
+
+The GyroRank lane is documented in this README as an intentional broken control.
+
+---
+
 This repo answers one question: which rows are on the undominated (Pareto) front of two lower-is-better objectives, and how should every other row be ordered so that their segment meets Fair Bubble Sort's fairness threshold ψ on a protected attribute?
 
 > **Phase 5 is not bubble sort.** The engine `fbs_gyro/fast/eng_p5_permutation.py` builds an optimal order directly and applies it as one rearrangement. That order is not produced by adjacent swaps and is not the frozen FBS order. Its Kendall distance to rs equals K\* and it meets Δ\* (Theorem A). See `fbs_gyro/fast/README_phase5.md`. The frozen `fbs_gyro/fbs.py` and the front-first machine do not call it.
@@ -239,7 +273,8 @@ tests/             pytest suite
 
 ## License
 
-This repository uses a mixed license, kept as-is by decision:
+This repository is MIT licensed. See `LICENSE`.
 
-- The new pipeline code and documents (everything except the files under `vendor/`) are MIT. See `LICENSE`.
-- The vendored headers under `vendor/gyrorank/` and `vendor/prymgyrosort/` stay under their upstream AGPLv3 / commercial dual license. They are copied byte-for-byte and are not relicensed. Their upstream license files are kept next to them, as `vendor/gyrorank/LICENSE.upstream` and `vendor/prymgyrosort/LICENSE.upstream`. See `VENDORED.md`.
+- The pipeline code and documents are MIT.
+- The two headers under `vendor/` come from the author's own GyroRank and PrymGyroSort repositories, which are now MIT. They are copied byte-for-byte, so the GyroRank copy still has its old line-2 "Dual licensed" banner; that banner is superseded by the MIT grant. Their license copies are `vendor/gyrorank/LICENSE.upstream` and `vendor/prymgyrosort/LICENSE.upstream`.
+- See `NOTICE` and `VENDORED.md`.
