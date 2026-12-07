@@ -1,0 +1,19 @@
+NOTICE — Scope and third-party components
+==========================================
+
+The MIT License in LICENSE covers all original code and documents in this
+repository (Copyright (c) 2026 Heywood Geblomi).
+
+The two files under vendor/ (vendor/gyrorank/gyro_rank.hpp and
+vendor/prymgyrosort/gyro_rank.hpp) are copied byte-for-byte from the author's
+own repositories, GyroRank and PrymGyroSort, which are now MIT-licensed. Their
+license copies are vendor/*/LICENSE.upstream. The vendored GyroRank header at
+the pinned commit still carries a line-2 banner written before that change
+("Dual licensed: AGPLv3 ... or Commercial License"); that banner is superseded
+by the MIT grant. The header bytes are left as they are so that the recorded
+hashes in VENDORED.md keep matching. See VENDORED.md.
+
+The vendored headers can optionally use pdqsort (Orson Peters,
+https://github.com/orlp/pdqsort) if `pdqsort.h` is on the include path. That
+file is not distributed in this repository; if you download it, it stays under
+its own zlib-style license, and you must keep its notice.
