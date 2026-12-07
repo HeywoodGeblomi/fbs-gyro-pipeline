@@ -10,10 +10,11 @@ Output orders sigma examined (only orders the repo actually produces):
   score        rs = rows by descending score, ties by row id (FBS Alg.1 line 1)
   fbs          fair_bubble_sort(score, attr=x, psi) order (pipeline FBS lane)
   front_first  run_machine(data, psi).order (sealed Prym front + FBS on the rest)
-  gyro_sort    rs stable-sorted by the GyroRank-lane layers (vendor/gyrorank).
-               The GyroRank lane only emits layers; this is the gate of rs under
-               GyroRank's layers, i.e. how its layers would rank rows. Derived, not
-               a repo output; see README.
+  gyro_sort    rs stable-sorted by the GyroRank-lane layers (tie-fixed header,
+               patched/gyrorank). The GyroRank lane only emits layers; this is the
+               gate of rs under GyroRank's layers. Derived, not a repo output.
+  gyro_sort_legacy  same with the unpatched vendored header (lane gyrorank_legacy,
+               equal-x bug); this was "gyro_sort" before the tie fix.
   prym_gate    rs stable-sorted by Prym layers = gate_Layer(rs); control (Delta=0).
 Borda and rank-sum orders do not exist anywhere in the repo, so they are not run.
 
@@ -43,7 +44,7 @@ from fbs_gyro.layer_gate import (dist_to_extensions, gate_layer,          # noqa
 from fbs_gyro.machine import run_machine                                  # noqa: E402
 from fbs_gyro.oracle import layer_ranks, weakly_dominates                 # noqa: E402
 
-METHODS = ["score", "fbs", "front_first", "gyro_sort", "prym_gate"]
+METHODS = ["score", "fbs", "front_first", "gyro_sort", "gyro_sort_legacy", "prym_gate"]
 _PERMS = {}
 
 
@@ -193,6 +194,7 @@ def run(trials, max_n, seed, psi):
         assert (lay_p == L).all()
         L = L.tolist()
         lay_g, _ = gyro_lanes.execute_gyro_rank("gyrorank", X)
+        lay_gl, _ = gyro_lanes.execute_gyro_rank("gyrorank_legacy", X)
         pts = [tuple(r) for r in X.tolist()]
         less = [[weakly_dominates(pts[a], pts[b]) for b in range(n)] for a in range(n)]
         rs = sorted(range(n), key=lambda i: (-score[i], i))
@@ -202,6 +204,7 @@ def run(trials, max_n, seed, psi):
             "fbs": list(fair_bubble_sort(score.tolist(), X[:, 0].tolist(), psi).order),
             "front_first": list(run_machine(data, psi).order),
             "gyro_sort": gate_layer(rs, lay_g.tolist()),
+            "gyro_sort_legacy": gate_layer(rs, lay_gl.tolist()),
             "prym_gate": gate_layer(rs, L),
         }
         for m, sigma in orders.items():
@@ -214,7 +217,8 @@ def run(trials, max_n, seed, psi):
             r = {"n": n, "t": t, "ties": t % 2 == 1, "method": m, "sigma": sigma, "layers": L,
                  "dL": dL, "dL_brute": dLb, "dLayer": dLay, "dLayer_brute": dLayb,
                  "broken": bl, "burying": bur, "tax": dL - bl, "sandwich": sw,
-                 "gyro_layers_differ": bool((lay_g != lay_p).any())}
+                 "gyro_layers_differ": bool((lay_g != lay_p).any()),
+                 "gyro_legacy_layers_differ": bool((lay_gl != lay_p).any())}
             r["checks"] = {
                 "dp_eq_brute": dL == dLb,
                 "fenwick_eq_brute": dLay == dLayb,

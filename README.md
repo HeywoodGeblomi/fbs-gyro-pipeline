@@ -124,9 +124,14 @@ The full line-by-line mapping, with one-line reasons and quoted paper statements
 
 GyroRank `main` @ `d6bbe77` batches Fenwick updates by **equal x** (G lines 138–158). PrymGyroSort @ `31e5f49` batches by **identical (x, y)** (P lines 156–184). As a result, in GyroRank a same-x point with a strictly better y does **not** dominate. For example, (0,0) and (0,1) both get rank 1. PrymGyroSort's `docs/RANK_VERIFICATION.md` lists this as a fixed bug, but the fix is not on GyroRank `main`.
 
-This repo **reports** the disagreement and does not patch either header:
-- **On tie-free x:** both lanes match an independent O(n²) layer oracle (`fbs_gyro/oracle.py`).
-- **On `ties_heavy` data:** GyroRank disagrees with both the oracle and Prym. See `results/SUMMARY.md` and `results/disagreements.csv`.
+The vendored headers are still unpatched (byte-for-byte; see `VENDORED.md`). Since 2026-12-07 the
+`gyrorank` lane builds from a patched copy (`patched/gyrorank`, the equal-x tie fix: batch identical
+(x, y), as Prym does). The unpatched header was the repo's intentional broken control; it is kept as lane
+`gyrorank_legacy`:
+- **On tie-free x:** all three lanes match an independent O(n²) layer oracle (`fbs_gyro/oracle.py`).
+- **On `ties_heavy` data:** `gyrorank` now matches the oracle and Prym (tests in `tests/test_gyro.py`);
+  `gyrorank_legacy` disagrees with both. `results/SUMMARY.md` and `results/disagreements.csv` predate the
+  fix and were produced by the unpatched header (now `gyrorank_legacy`).
 
 ## Results (from `experiments/run.py`, ψ = 0.9)
 

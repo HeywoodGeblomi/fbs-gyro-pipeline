@@ -1,8 +1,9 @@
-// Thin C ABI shim over the vendored gyrorank header. Compiled into its own shared
-// library (libgyrorank.so), so the two headers -- which both declare namespace gyro --
+// Thin C ABI shim over the PATCHED gyrorank header (patched/gyrorank: vendored
+// GyroRank @d6bbe77 + equal-xy-batch.patch, the equal-x tie fix). Lane "gyrorank".
+// Compiled into its own shared library (libgyrorank.so), so the two headers -- which both declare namespace gyro --
 // never share a translation unit or a symbol table entry.
 #include <cstdint>
-#include "../vendor/gyrorank/gyro_rank.hpp"
+#include "../patched/gyrorank/gyro_rank.hpp"
 
 extern "C" {
 #define SHIM_API __attribute__((visibility("default")))

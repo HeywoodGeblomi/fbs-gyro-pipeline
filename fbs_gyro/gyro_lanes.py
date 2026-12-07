@@ -11,7 +11,10 @@ from pathlib import Path
 import numpy as np
 
 _LIBDIR = Path(__file__).resolve().parent / "_lib"
-LIBS = {"gyrorank": "libgyrorank.so", "prymgyrosort": "libprymgyrosort.so"}
+# "gyrorank" = vendored GyroRank header + patched/gyrorank/equal-xy-batch.patch (tie fix).
+# "gyrorank_legacy" = the vendored GyroRank header unpatched (equal-x bug; broken control).
+LIBS = {"gyrorank": "libgyrorank.so", "gyrorank_legacy": "libgyrorank_legacy.so",
+        "prymgyrosort": "libprymgyrosort.so"}
 _cache: dict = {}
 
 _ARGS = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p]

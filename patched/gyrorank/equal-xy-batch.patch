@@ -1,0 +1,22 @@
+--- a/gyro_rank.hpp
++++ b/gyro_rank.hpp
+@@ -135,11 +135,17 @@
+     FenwickMax fenwick(max_y + 2);
+     FenwickSum fenwick_cnt(max_y + 2);
+ 
++    // fbs-gyro-pipeline patch (equal-x tie fix): batch identical (x, y), not merely
++    // equal x, exactly as PrymGyroSort @31e5f49 does. A same-x point with a strictly
++    // better y now dominates; identical points in one batch still do not see each other.
+     uint32_t i = 0;
+     while (i < n) {
+         uint32_t j = i;
+-        double x0 = matrix[order[i] * m + 0];
+-        while (j < n && matrix[order[j] * m + 0] == x0) ++j;
++        const double x0 = matrix[order[i] * m + 0];
++        const double y0 = matrix[order[i] * m + 1];
++        while (j < n
++               && matrix[order[j] * m + 0] == x0
++               && matrix[order[j] * m + 1] == y0) ++j;
+ 
+         for (uint32_t k = i; k < j; ++k) {
+             uint32_t idx = order[k];
