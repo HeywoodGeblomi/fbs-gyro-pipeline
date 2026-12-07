@@ -102,3 +102,14 @@ def test_trivial_sizes():
     assert layer_distance([], []) == 0
     assert gate_layer([], []) == []
     assert layer_distance([0], [1]) == 0
+
+
+def test_fast_paths_match_python():
+    from fbs_gyro.layer_gate import gate_layer_fast, layer_distance_fast
+    rng = np.random.default_rng(21)
+    for n in (0, 1, 2, 7, 300, 4000):
+        X = np.floor(rng.random((n, 2)) * 9) / 9 if n else np.zeros((0, 2))
+        L = layer_ranks(X).tolist() if n else []
+        sigma = [int(v) for v in rng.permutation(n)]
+        assert gate_layer_fast(sigma, L).tolist() == gate_layer(sigma, L)
+        assert layer_distance_fast(sigma, L) == layer_distance(sigma, L)
