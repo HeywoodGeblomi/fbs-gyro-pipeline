@@ -46,4 +46,17 @@ non-dominated set (non-dominated sorting): a row's peel round equals its longest
 ## End-to-end timing
 
 `bench_end_to_end.py` times peel + `gate_layer` + `layer_distance`, with no precomputed layers. The
-table is in `bench_end_to_end_out.md`.
+full table is in `bench_end_to_end_out.md`. Times are best of 3 with the C++ gate and distance, on a
+shared, heavily loaded 8-CPU Xeon (load average 15 to 136):
+
+| d | peel | n = 10⁴ | n = 10⁵ | n = 10⁶ |
+|---|---|---|---|---|
+| 2 | sweep, O(n log n) | 0.007 s | 0.068 s | 0.71 s |
+| 2 | PrymGyroSort | 0.002 s | 0.029 s | 0.50 s |
+| 3 | CDQ, O(n log² n) | 0.013 s | 0.20 s | 3.8 s |
+| 4 | CDQ, O(n log³ n) | 0.049 s | 1.0 s | 19.5 s |
+| 5 | CDQ, O(n log⁴ n) | 0.13 s | 2.4 s | 50.2 s |
+
+The peel dominates. At n = 10⁶ the C++ gate and distance together take under 0.05 s. The
+pure-Python `gate_layer` + `layer_distance` took 0.32 s + 1.41 s at n = 10⁶, d = 2, measured
+unloaded in `bench_gate_out.md`.
