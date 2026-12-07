@@ -1,0 +1,86 @@
+✔ [999/1009] Built SwapDistance.Basic (1.3s)
+✔ [1000/1009] Built SwapDistance.Examples (1.4s)
+✔ [1001/1009] Built SwapDistance.Adjacent (1.7s)
+✔ [1002/1009] Built SwapDistance.Tier (1.2s)
+⚠ [1003/1009] Built SwapDistance.Attribute (1.5s)
+warning: SwapDistance/Attribute.lean:38:12: This simp argument is unused:
+  hxy
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hyx, heq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Attribute.lean:38:17: This simp argument is unused:
+  hyx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hxy, heq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Attribute.lean:120:15: This simp argument is unused:
+  hgt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hlt, hnot, adjSwap_apply_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1004/1009] Built SwapDistance.KStar (1.0s)
+warning: SwapDistance/KStar.lean:37:52: Variable name `h2` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h2
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1005/1009] Built SwapDistance.Gated (1.0s)
+✔ [1006/1009] Built SwapDistance.Pareto (1.5s)
+⚠ [1007/1009] Built SwapDistance.Compose (2.3s)
+warning: SwapDistance/Compose.lean:34:41: This simp argument is unused:
+  RelEmbedding.coe_toEmbedding
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [occSet, blockSet, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Equiv.toEmbedding,
+    Function.Embedding.coeFn_mk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Compose.lean:135:22: This simp argument is unused:
+  Fin.val_cast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [induced, blockIso, Finset.orderIsoOfFin_symm_apply, coe_occIso]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Compose.lean:154:15: This simp argument is unused:
+  Subtype.coe_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Compose.lean:177:61: This simp argument is unused:
+  Finset.mem_univ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [blockInversions, mem_invSet, Finset.mem_filter, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Compose.lean:177:78: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [blockInversions, mem_invSet, Finset.mem_filter, Finset.mem_univ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: SwapDistance/Compose.lean:332:4: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [zeros, hfront]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: SwapDistance/Compose.lean:351:6: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [zeros, hs, h1]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [1008/1009] Built SwapDistance (973ms)
+Build completed successfully (1009 jobs).

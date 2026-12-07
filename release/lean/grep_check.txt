@@ -1,0 +1,2 @@
+$ grep -rnwE "sorry|admit|native_decide" SwapDistance SwapDistance.lean
+(exit 1 ; 1 = no matches)
