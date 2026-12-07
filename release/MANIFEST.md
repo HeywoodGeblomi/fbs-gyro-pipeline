@@ -10,11 +10,10 @@ code commits below; it contains no code of its own, only evidence captured by re
 | swap-distance-lean | https://github.com/HeywoodGeblomi/swap-distance-lean | main | `abe7b821a357610726b212776375c6b5789172f6` (merge of PR #4, 2026-12-07 11:58 ET) | `b2453598588f85a116096a8595d84eea520a94fb` | `v1.0-gated-split` (annotated) -> the pinned commit itself |
 | fbs-gyro-pipeline | https://github.com/HeywoodGeblomi/fbs-gyro-pipeline | main | `2b181816f0090b6e5648c4909d14ad8ca5d733ad` (merge of PR #9, 2026-12-07 12:33 ET) | `527689ab23139aae588da7c767ec47713a1edeef` | `v1.0-locktax` (annotated) -> the merge commit of the PR that added this `release/` directory |
 
-The fbs-gyro-pipeline tag points past the pinned code commit. Between `2b18181` and the tag there are exactly two kinds of change:
-(a) two docs/licensing commits that landed on main after the pinned commit while this bundle was being prepared
-(`f08e9e0` "license: vendored GyroRank/PrymGyroSort are now MIT ..." and `291038c` "docs: VENDORED.md upstream-license note"; they touch only
-`LICENSE`, `NOTICE`, `VENDORED.md`, `vendor/*/LICENSE.upstream`, with no code, test or vendored-header change), and (b) this `release/` directory plus
-`.github/workflows/release-tag.yml`. All code, tests and results in this bundle were produced at `2b18181`; CI on the bundle PR re-ran the suite at the merged state.
+The fbs-gyro-pipeline tag points past the pinned code commit. Between `2b18181` and the tag, other than this `release/` directory and
+`.github/workflows/release-tag.yml`, only documentation and licensing files changed (they landed on main after the pinned commit, while this bundle was being prepared):
+`LICENSE`, `NOTICE`, `README.md`, `VENDORED.md`, `vendor/*/LICENSE.upstream` (commits `f08e9e0`, `291038c`, `ca8529c`: GyroRank/PrymGyroSort relicensed to MIT).
+No code, test or vendored-header file changed. All code, tests and results in this bundle were produced at `2b18181`; CI on the merged state re-ran the suite.
 Check: `git diff --stat 2b18181 v1.0-locktax`. A tag cannot be recorded inside the commit it names, so resolve tag SHAs with
 `git rev-parse v1.0-locktax^{commit}` and `git rev-parse v1.0-gated-split^{commit}`. Existing tag `policy-v1-frozen` was not touched.
 
