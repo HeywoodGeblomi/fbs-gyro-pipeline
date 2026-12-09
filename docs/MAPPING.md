@@ -88,6 +88,7 @@ Classes:
 Reproduce the full unified diff with `diff -u vendor/gyrorank/gyro_rank.hpp vendor/prymgyrosort/gyro_rank.hpp`.
 - **Identical in both:** LCG constants and functions, `FenwickMax`, `FenwickSum`, `compress_column` (logic), `rank_1d`, and the `GYRO_SORT` pdqsort fallback.
 - **Only in G:** the copyright and dual-license banner (lines 1–2). The doc says "There is no controller."
+- **License now:** this code is now MIT, per `NOTICE`.
 - **Only in P:**
   - `<cstring>`, `<limits>`, `<cmath>`, `<cassert>`, `<type_traits>`, `<cstdio>`, and OpenMP includes
   - `sortedness_1d` (unused)
