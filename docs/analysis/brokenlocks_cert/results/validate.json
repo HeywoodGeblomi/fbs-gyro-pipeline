@@ -1,0 +1,80 @@
+{
+ "part1_n_le_8_suite": {
+  "score": {
+   "pairs": 1400,
+   "broken_mm": 0,
+   "cert_vs_dp_mm": 0,
+   "cert_vs_sandwich_mm": 0,
+   "n231_mm": 0,
+   "certified": 1060,
+   "tax_pos": 340
+  },
+  "fbs": {
+   "pairs": 1400,
+   "broken_mm": 0,
+   "cert_vs_dp_mm": 0,
+   "cert_vs_sandwich_mm": 0,
+   "n231_mm": 0,
+   "certified": 977,
+   "tax_pos": 423
+  },
+  "front_first": {
+   "pairs": 1400,
+   "broken_mm": 0,
+   "cert_vs_dp_mm": 0,
+   "cert_vs_sandwich_mm": 0,
+   "n231_mm": 0,
+   "certified": 1216,
+   "tax_pos": 184
+  },
+  "gyro_sort": {
+   "pairs": 1400,
+   "broken_mm": 0,
+   "cert_vs_dp_mm": 0,
+   "cert_vs_sandwich_mm": 0,
+   "n231_mm": 0,
+   "certified": 1400,
+   "tax_pos": 0
+  },
+  "gyro_sort_legacy": {
+   "pairs": 1400,
+   "broken_mm": 0,
+   "cert_vs_dp_mm": 0,
+   "cert_vs_sandwich_mm": 0,
+   "n231_mm": 0,
+   "certified": 1368,
+   "tax_pos": 32
+  },
+  "prym_gate": {
+   "pairs": 1400,
+   "broken_mm": 0,
+   "cert_vs_dp_mm": 0,
+   "cert_vs_sandwich_mm": 0,
+   "n231_mm": 0,
+   "certified": 1400,
+   "tax_pos": 0
+  }
+ },
+ "part2_random_n_le_2000": {
+  "cases": 200,
+  "pairs": 800,
+  "broken_mm": 0,
+  "scores_mm": 0,
+  "n231_mm": 0,
+  "cert_mm": 0,
+  "certified": 414,
+  "max_n": 2000,
+  "by_d": {
+   "2": 50,
+   "3": 50,
+   "4": 50,
+   "5": 50
+  }
+ },
+ "part3_small_general_d_vs_dp": {
+  "pairs": 800,
+  "mm": 0,
+  "certified": 543
+ },
+ "seconds": 285.4
+}
