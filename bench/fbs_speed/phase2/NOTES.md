@@ -25,3 +25,5 @@
 ## Attribution and license
 
 The Fenwick layout (1-based tree array, `x & -x` add and prefix loops) follows `FenwickSum` in PrymGyroSort `cpp/include/gyro_rank.hpp:78-97` (https://github.com/HeywoodGeblomi/PrymGyroSort @ 31e5f49). `csrc/fbs_fenwick.cpp` is written independently and adds the descent. `csrc/fbs_fenwick_prym.cpp` includes the vendored header itself, so that compiled library carries the header's upstream AGPLv3/commercial terms, exactly like `shim/shim_prymgyrosort.cpp` (see `VENDORED.md`).
+
+Update: this code is now MIT, per `NOTICE`.
