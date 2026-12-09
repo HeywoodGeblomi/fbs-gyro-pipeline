@@ -1,0 +1,242 @@
+{
+ "meta": {
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "logical_cpus": 8,
+  "threads_used": 1,
+  "kernel": "6.18.66+",
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "compiler": "Debian clang version 19.1.7 (3+b1)",
+  "flags": "-O3 -march=native -std=c++17"
+ },
+ "sizes": [
+  {
+   "n": 10000,
+   "waited_s": 0,
+   "load_start": 3.69873046875,
+   "rows": [
+    {
+     "d": 2,
+     "broken": 12448566,
+     "certified": false,
+     "broken_best_s": 0.014,
+     "broken_all_s": [
+      0.028,
+      0.014,
+      0.015
+     ],
+     "cert_best_s": 0.028,
+     "cert_all_s": [
+      0.032,
+      0.029,
+      0.028
+     ]
+    },
+    {
+     "d": 3,
+     "broken": 6295472,
+     "certified": false,
+     "broken_best_s": 0.038,
+     "broken_all_s": [
+      0.046,
+      0.038,
+      0.043
+     ],
+     "cert_best_s": 0.077,
+     "cert_all_s": [
+      0.087,
+      0.077,
+      0.099
+     ]
+    },
+    {
+     "d": 4,
+     "broken": 3109775,
+     "certified": false,
+     "broken_best_s": 0.067,
+     "broken_all_s": [
+      0.069,
+      0.067,
+      0.088
+     ],
+     "cert_best_s": 0.172,
+     "cert_all_s": [
+      0.172,
+      0.18,
+      0.175
+     ]
+    },
+    {
+     "d": 5,
+     "broken": 1571299,
+     "certified": false,
+     "broken_best_s": 0.092,
+     "broken_all_s": [
+      0.123,
+      0.092,
+      0.124
+     ],
+     "cert_best_s": 0.236,
+     "cert_all_s": [
+      0.285,
+      0.236,
+      0.247
+     ]
+    }
+   ],
+   "load_end": 3.69873046875
+  },
+  {
+   "n": 100000,
+   "waited_s": 0,
+   "load_start": 3.69873046875,
+   "rows": [
+    {
+     "d": 2,
+     "broken": 1249672164,
+     "certified": false,
+     "broken_best_s": 0.206,
+     "broken_all_s": [
+      0.206,
+      0.218,
+      0.228
+     ],
+     "cert_best_s": 0.465,
+     "cert_all_s": [
+      0.465,
+      0.479,
+      0.49
+     ]
+    },
+    {
+     "d": 3,
+     "broken": 622634210,
+     "certified": false,
+     "broken_best_s": 0.734,
+     "broken_all_s": [
+      0.773,
+      0.734,
+      0.999
+     ],
+     "cert_best_s": 1.564,
+     "cert_all_s": [
+      1.564,
+      1.791,
+      2.106
+     ]
+    },
+    {
+     "d": 4,
+     "broken": 308141009,
+     "certified": false,
+     "broken_best_s": 1.504,
+     "broken_all_s": [
+      1.504,
+      1.507,
+      2.055
+     ],
+     "cert_best_s": 3.432,
+     "cert_all_s": [
+      3.432,
+      3.539,
+      3.901
+     ]
+    },
+    {
+     "d": 5,
+     "broken": 155532065,
+     "certified": false,
+     "broken_best_s": 2.563,
+     "broken_all_s": [
+      2.617,
+      2.765,
+      2.563
+     ],
+     "cert_best_s": 6.73,
+     "cert_all_s": [
+      6.73,
+      6.91,
+      6.997
+     ]
+    }
+   ],
+   "load_end": 12.22412109375
+  },
+  {
+   "n": 1000000,
+   "waited_s": 0,
+   "load_start": 12.22412109375,
+   "rows": [
+    {
+     "d": 2,
+     "broken": 125115328992,
+     "certified": false,
+     "broken_best_s": 2.955,
+     "broken_all_s": [
+      3.47,
+      2.964,
+      2.955
+     ],
+     "cert_best_s": 6.135,
+     "cert_all_s": [
+      6.675,
+      6.135,
+      6.154
+     ]
+    },
+    {
+     "d": 3,
+     "broken": 62489790626,
+     "certified": false,
+     "broken_best_s": 11.417,
+     "broken_all_s": [
+      11.777,
+      11.417,
+      11.903
+     ],
+     "cert_best_s": 23.135,
+     "cert_all_s": [
+      23.135,
+      23.676,
+      23.56
+     ]
+    },
+    {
+     "d": 4,
+     "broken": 31205522239,
+     "certified": false,
+     "broken_best_s": 29.552,
+     "broken_all_s": [
+      29.552,
+      29.713,
+      30.241
+     ],
+     "cert_best_s": 67.41,
+     "cert_all_s": [
+      69.265,
+      69.185,
+      67.41
+     ]
+    },
+    {
+     "d": 5,
+     "broken": 15661609473,
+     "certified": false,
+     "broken_best_s": 58.083,
+     "broken_all_s": [
+      59.561,
+      59.756,
+      58.083
+     ],
+     "cert_best_s": 141.838,
+     "cert_all_s": [
+      147.843,
+      141.838,
+      151.89
+     ]
+    }
+   ],
+   "load_end": 3.8115234375
+  }
+ ]
+}
