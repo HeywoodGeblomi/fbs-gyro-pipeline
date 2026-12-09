@@ -1,0 +1,30 @@
+{"n": 1000000, "d": 3, "seed": 0, "ties": false, "order": "score", "certified": false, "broken": 62420350726, "n231": 9256975279052209, "sec": 36.8}
+{"n": 1000000, "d": 3, "seed": 0, "ties": false, "order": "fbs", "certified": false, "broken": 62420350726, "n231": 9256975279052209, "sec": 35.73}
+{"n": 1000000, "d": 3, "seed": 0, "ties": false, "order": "front_first_3d", "certified": false, "broken": 62382503187, "n231": 9254596913721123, "sec": 34.42}
+{"n": 1000000, "d": 3, "seed": 0, "ties": false, "order": "prym_gate_3d", "certified": true, "broken": 0, "n231": 0, "sec": 33.09}
+{"n": 1000000, "d": 3, "seed": 0, "ties": false, "info": {"fbs_k_star": 0, "front_first_3d_k_star": 0}, "gen_orders_sec": 13.1, "load": [2.94189453125, 3.64990234375, 5.646484375]}
+{"n": 1000000, "d": 3, "seed": 0, "ties": true, "order": "score", "certified": false, "broken": 129660850546, "n231": 8644883882483293, "sec": 5.99}
+{"n": 1000000, "d": 3, "seed": 0, "ties": true, "order": "fbs", "certified": false, "broken": 129660850546, "n231": 8644883882483293, "sec": 6.25}
+{"n": 1000000, "d": 3, "seed": 0, "ties": true, "order": "front_first_3d", "certified": false, "broken": 111869124875, "n231": 8644883882483293, "sec": 6.35}
+{"n": 1000000, "d": 3, "seed": 0, "ties": true, "order": "prym_gate_3d", "certified": true, "broken": 0, "n231": 0, "sec": 5.96}
+{"n": 1000000, "d": 3, "seed": 0, "ties": true, "info": {"fbs_k_star": 0, "front_first_3d_k_star": 0}, "gen_orders_sec": 7.0, "load": [2.5693359375, 3.490234375, 5.52880859375]}
+{"n": 1000000, "d": 3, "seed": 1, "ties": false, "order": "score", "certified": false, "broken": 62452176162, "n231": 9254213516602234, "sec": 35.71}
+{"n": 1000000, "d": 3, "seed": 1, "ties": false, "order": "fbs", "certified": false, "broken": 62452176162, "n231": 9254213516602234, "sec": 35.64}
+{"n": 1000000, "d": 3, "seed": 1, "ties": false, "order": "front_first_3d", "certified": false, "broken": 62427287802, "n231": 9252227628325987, "sec": 35.96}
+{"n": 1000000, "d": 3, "seed": 1, "ties": false, "order": "prym_gate_3d", "certified": true, "broken": 0, "n231": 0, "sec": 34.01}
+{"n": 1000000, "d": 3, "seed": 1, "ties": false, "info": {"fbs_k_star": 0, "front_first_3d_k_star": 0}, "gen_orders_sec": 11.2, "load": [2.37451171875, 3.02783203125, 5.03466796875]}
+{"n": 1000000, "d": 3, "seed": 1, "ties": true, "order": "score", "certified": false, "broken": 129608524440, "n231": 8644978083585559, "sec": 6.93}
+{"n": 1000000, "d": 3, "seed": 1, "ties": true, "order": "fbs", "certified": false, "broken": 129608524440, "n231": 8644978083585559, "sec": 6.16}
+{"n": 1000000, "d": 3, "seed": 1, "ties": true, "order": "front_first_3d", "certified": false, "broken": 111937636754, "n231": 8644978083585559, "sec": 6.94}
+{"n": 1000000, "d": 3, "seed": 1, "ties": true, "order": "prym_gate_3d", "certified": true, "broken": 0, "n231": 0, "sec": 6.29}
+{"n": 1000000, "d": 3, "seed": 1, "ties": true, "info": {"fbs_k_star": 0, "front_first_3d_k_star": 0}, "gen_orders_sec": 8.1, "load": [2.27001953125, 2.9287109375, 4.92578125]}
+{"n": 1000000, "d": 3, "seed": 2, "ties": false, "order": "score", "certified": false, "broken": 62538766648, "n231": 9249430594818528, "sec": 35.28}
+{"n": 1000000, "d": 3, "seed": 2, "ties": false, "order": "fbs", "certified": false, "broken": 62538766648, "n231": 9249430594818528, "sec": 35.07}
+{"n": 1000000, "d": 3, "seed": 2, "ties": false, "order": "front_first_3d", "certified": false, "broken": 62494620737, "n231": 9246671870472788, "sec": 36.55}
+{"n": 1000000, "d": 3, "seed": 2, "ties": false, "order": "prym_gate_3d", "certified": true, "broken": 0, "n231": 0, "sec": 36.61}
+{"n": 1000000, "d": 3, "seed": 2, "ties": false, "info": {"fbs_k_star": 0, "front_first_3d_k_star": 0}, "gen_orders_sec": 12.0, "load": [2.3583984375, 2.7255859375, 4.53662109375]}
+{"n": 1000000, "d": 3, "seed": 2, "ties": true, "order": "score", "certified": false, "broken": 129590519545, "n231": 8618205011372063, "sec": 6.59}
+{"n": 1000000, "d": 3, "seed": 2, "ties": true, "order": "fbs", "certified": false, "broken": 129590519545, "n231": 8618205011372063, "sec": 6.6}
+{"n": 1000000, "d": 3, "seed": 2, "ties": true, "order": "front_first_3d", "certified": false, "broken": 111733791564, "n231": 8618205011372063, "sec": 6.46}
+{"n": 1000000, "d": 3, "seed": 2, "ties": true, "order": "prym_gate_3d", "certified": true, "broken": 0, "n231": 0, "sec": 6.31}
+{"n": 1000000, "d": 3, "seed": 2, "ties": true, "info": {"fbs_k_star": 0, "front_first_3d_k_star": 0}, "gen_orders_sec": 8.3, "load": [2.49462890625, 2.73486328125, 4.47314453125]}
